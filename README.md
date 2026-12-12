@@ -68,4 +68,4 @@ OM1|<name>|<YYYYMMDD>|<check>
 
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v11`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v12`; change that name when the page changes in a way the old copy must not keep.

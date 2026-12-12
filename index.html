@@ -689,7 +689,9 @@ async function inspect(file) {
       ? (nameInNote
         ? 'The EXIF block names a camera: "' + cameraName + '". This points away from synthetic.'
         : 'The EXIF camera field says "' + cameraName + '". This points away from synthetic.')
-      : 'No EXIF camera name is recorded without a maker.',
+      : (make
+        ? 'The make field above already names a camera, so this adds nothing.'
+        : 'No EXIF camera name is recorded without a maker.'),
     -12,
     !!cameraName
   );
