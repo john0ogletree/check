@@ -2,6 +2,10 @@
 
 A page at [check.jao.life](https://check.jao.life). Drop a file. It reads the file's own bytes with hand-written rules and lists the synthetic signals the file carries, as a rule match score out of 100.
 
+It also does two things an account-based checker cannot: it reads the **content credential** a file carries, and it lets any maker stamp an **Origin Mark** into a picture here, then read it back. No upload, no account, and the rules are public.
+
+A hidden mark written by a maker can only be read by that maker's checker. This page has no such lock. It reports every signal it can find, and about a picture it can also say "a person marked this here, on this day".
+
 ## What this is
 
 Two files: `index.html` and `sw.js`. There is no library, no build step and no `package.json`. The page makes no outside request of its own. The small cache file keeps the page in the browser, so it opens with no network, and a dropped file is checked with no network. A picture link is the one part that needs a network.
@@ -19,6 +23,8 @@ Every check is a plain hand-written rule. The rules read the first 4 MB of the f
 | An editor is recorded | +5 |
 | A text block inside a PNG | +5 |
 | A standard video encoder is named (videos only) | −10 |
+| A content credential is in the file, with no synthetic name | −12 |
+| A readable Origin Mark is stamped in the picture | −15 |
 | The file ending does not match the real format | +8 |
 | Length and height fit a 64 pixel grid, with no camera record | +6 |
 | A perfect square, with no camera record | +4 |
@@ -33,6 +39,25 @@ The score adds the points of the rules that match, and stops at 0 and at 100.
 
 The score is a set of clues, not proof. A camera can strip metadata, and a careful export can leave few traces. Read the signal breakdown, not just the total: one named signature matters more than several small clues.
 
+## Content credentials
+
+A content credential (the C2PA standard) is a signed statement a file carries about its own origin: which tool made it, which actions ran, and who signed. The page looks for the credential parts (`c2pa.claim`, `c2pa.signature`, `c2pa.actions` and others) in the bytes and names the parts it finds.
+
+The signature is **not** checked here. The page reports a claim, not proof. Full trust needs the signer's certificate and a verifier.
+
+## The Origin Mark
+
+An open mark any maker can use. Press "Download a marked copy" and this page writes it into the picture, then gives back a PNG. The text is short:
+
+```
+OM1|<name>|<YYYYMMDD>|<check>
+```
+
+- The bytes come first: one length byte, then the text, written into the lowest bit of the red, green and blue values of the first pixels.
+- The check is a small hand-written hash of the first three fields, so a damaged bit is caught and the mark is refused, not half read.
+- The mark lives in the pixels. It survives a copy as PNG. A lossy save, a crop or a resize breaks it. That is the honest limit of a mark this simple.
+- Anyone can read it with the same rules. No key, no account and no shared secret.
+
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v2`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v3`; change that name when the page changes in a way the old copy must not keep.

@@ -240,6 +240,25 @@
     color: var(--muted);
   }
 
+  .maker {
+    display: none;
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .maker.show { display: block; }
+
+  .maker h2 { margin-bottom: 0.4rem; }
+
+  .maker .row { margin-top: 0.6rem; }
+
+  .maker p {
+    margin: 0.4rem 0 0;
+    font-size: 0.9em;
+    color: var(--muted);
+  }
+
   footer {
     margin-top: 1.8rem;
     padding-top: 1rem;
@@ -256,6 +275,7 @@
   <header>
     <h1>Origin <span class="mark">Checker</span></h1>
     <p class="lede">Hand-written rules that read a file's own bytes and list the synthetic signals it carries. The same file always gets the same score.</p>
+    <p class="lede">Some checkers read a mark that only their own partners can write. This page reads what any file says about itself, and lets you write a mark of your own.</p>
     <p class="pledge">Every rule on this page was <b>written by hand</b>. There is no black box, no neural network and no outside call. The only synthetic thing here is <b>the file you choose</b>.</p>
   </header>
 
@@ -287,8 +307,19 @@
     <div class="result-body">
       <h2>Signal breakdown</h2>
       <ul class="rules" id="rules"></ul>
+      <p class="panel-note" id="credLine"></p>
       <p class="panel-note" id="tally"></p>
       <p class="panel-note">Each line above is one hand-written rule. A hit adds its points. A miss adds nothing. Read the hits, not just the total: one strong signature matters more than many small clues.</p>
+
+      <div class="maker" id="maker">
+        <h2>Mark this picture</h2>
+        <p>A visible sign of who made it, hidden in the lowest bit of the first pixels. The mark stays in a PNG copy and breaks with a lossy re-save.</p>
+        <div class="row">
+          <input type="text" id="markName" maxlength="24" placeholder="Your name or studio" aria-label="Name to put in the mark">
+          <button type="button" id="markGo">Download a marked copy</button>
+        </div>
+        <p id="markNote">The marked copy is made on this device. Nothing is sent anywhere.</p>
+      </div>
     </div>
   </section>
 
@@ -332,6 +363,63 @@ const EDITORS = [
 
 const PNG_TEXT = ['tEXt', 'iTXt', 'zTXt'];
 
+// The hand-written Origin Mark: a short text in the lowest bit of the first
+// pixels. "OM1|name|date|check" and a check value that is easy to test.
+const MARK_TAG = 'OM1|';
+
+function markCheck(text) {
+  let n = 0;
+  for (let i = 0; i < text.length; i++) {
+    n = (Math.imul(n, 31) + text.charCodeAt(i)) >>> 0;
+  }
+  return ('0000' + n.toString(16)).slice(-4);
+}
+
+function markText(name) {
+  const clean = (name || 'unnamed').replace(/\|/g, '/').trim().slice(0, 24) || 'unnamed';
+  const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const body = MARK_TAG + clean + '|' + day;
+  return body + '|' + markCheck(body);
+}
+
+function readMark(data) {
+  const bits = [];
+  for (let p = 0; p < data.length && bits.length < 8 * 96; p += 4) {
+    bits.push(data[p] & 1, data[p + 1] & 1, data[p + 2] & 1);
+  }
+  const bytes = [];
+  for (let i = 0; i + 7 < bits.length; i += 8) {
+    let b = 0;
+    for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+    bytes.push(b);
+  }
+  const length = bytes[0];
+  if (!length || length < 8 || length > 96) return null;
+  const text = new TextDecoder().decode(new Uint8Array(bytes.slice(1, 1 + length)));
+  if (!text.startsWith(MARK_TAG)) return null;
+  const parts = text.split('|');
+  if (parts.length !== 4) return null;
+  const body = parts.slice(0, 3).join('|');
+  if (markCheck(body) !== parts[3]) return null;
+  const day = parts[2];
+  return { name: parts[1], date: day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6, 8) };
+}
+
+// Content credentials (C2PA) leave their part names as plain text.
+// Only names from this list are reported, so no stray letters come along.
+const CREDENTIAL_PARTS = [
+  'c2pa.claim', 'c2pa.assertions', 'c2pa.signature', 'c2pa.actions',
+  'c2pa.created', 'c2pa.opened', 'c2pa.edited', 'c2pa.placed',
+  'c2pa.hash.data', 'c2pa.hash.boxes', 'c2pa.thumbnail.claim',
+  'c2pa.ingredient', 'c2pa.metadata', 'c2pa.training-mining', 'c2pa.certificate'
+];
+
+function readCredential(text) {
+  const labels = CREDENTIAL_PARTS.filter((part) => text.includes(part));
+  const store = text.includes('jumb');
+  return { found: labels.length > 0 || store, labels, store };
+}
+
 // Video files carry no EXIF. Their maker leaves an encoder name instead.
 const ENCODERS = [
   'Lavf', 'HandBrake', 'x264', 'x265', 'libvpx', 'ffmpeg', 'VideoToolbox',
@@ -350,7 +438,12 @@ const els = {
   band: document.getElementById('band'),
   fileLine: document.getElementById('fileLine'),
   rules: document.getElementById('rules'),
-  tally: document.getElementById('tally')
+  tally: document.getElementById('tally'),
+  credLine: document.getElementById('credLine'),
+  maker: document.getElementById('maker'),
+  markName: document.getElementById('markName'),
+  markGo: document.getElementById('markGo'),
+  markNote: document.getElementById('markNote')
 };
 
 function showStatus(text) {
@@ -443,15 +536,16 @@ async function inspect(file) {
   const isPicture = container === 'JPEG picture' || container === 'PNG picture'
     || container === 'WebP picture' || container === 'GIF picture';
   const isVideo = container === 'MP4 or MOV video' || container === 'WebM video';
+  const cred = readCredential(text);
   const exif = /Exif\0\0/.test(text) || /http:\/\/ns\.adobe\.com\/xap/.test(text);
   if (isPicture) {
     rule(
       'No metadata block at all',
-      exif
-        ? 'The picture carries an EXIF or XMP block that can be read.'
-        : 'The picture carries no EXIF or XMP block.',
+      exif || cred.found
+        ? 'The picture carries metadata that can be read.'
+        : 'The picture carries no EXIF, XMP or credential block.',
       10,
-      !exif
+      !exif && !cred.found
     );
   }
 
@@ -499,6 +593,18 @@ async function inspect(file) {
     );
   }
 
+  if (isPicture || isVideo) {
+    rule(
+      'Signed content credential',
+      cred.found
+        ? 'The file holds a content credential with these parts: '
+          + (cred.labels.length ? cred.labels.slice(0, 6).join(', ') : 'a credential block') + '.'
+        : 'The file holds no content credential.',
+      -12,
+      cred.found && !signature
+    );
+  }
+
   const fits = extensionFits(ext, container);
   rule(
     'Name matches the bytes',
@@ -511,8 +617,9 @@ async function inspect(file) {
     fits === false
   );
 
-  // Two more rules that need the decoded picture, when the browser can open it.
-  if (container === 'JPEG picture' || container === 'PNG picture' || container === 'WebP picture') {
+  // The rest needs the decoded picture, when the browser can open it.
+  let mark = null;
+  if (isPicture) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.src = url;
@@ -520,6 +627,27 @@ async function inspect(file) {
     if (decoded) {
       const w = img.naturalWidth;
       const h = img.naturalHeight;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      try {
+        mark = readMark(ctx.getImageData(0, 0, w, h).data);
+      } catch (err) {
+        mark = null;
+      }
+
+      rule(
+        'An Origin Mark was stamped here',
+        mark
+          ? 'A readable mark: name "' + mark.name + '", stamped ' + mark.date + '.'
+          : 'No readable Origin Mark is in the picture.',
+        -15,
+        !!mark
+      );
+
       const tidy = w >= 512 && h >= 512 && w % 64 === 0 && h % 64 === 0;
       rule(
         'Length and height fit a 64 pixel grid',
@@ -550,6 +678,9 @@ async function inspect(file) {
     rules,
     score,
     hits,
+    cred,
+    mark,
+    isPicture,
     container,
     meta: file.name + ' · ' + (file.type || 'no type') + ' · ' + sizeWords(file.size)
       + ' · read ' + sizeWords(Math.min(bytes.length, 4 * 1024 * 1024))
@@ -603,11 +734,21 @@ function render(out) {
   const hitCount = out.hits.length;
   els.tally.textContent = hitCount + ' of ' + out.rules.length
     + ' rules matched. Every weight is a fixed hand-written number.';
+
+  els.credLine.textContent = out.cred.found
+    ? 'Credential: the file declares its own origin in a content credential. This page reads the claim and does not check its signature, so treat it as a claim, not proof.'
+    : 'Credential: no content credential is in the file.';
+
+  els.maker.classList.toggle('show', !!out.isPicture);
 }
+
+let lastFile = null;
 
 async function run(file) {
   if (!file) return;
+  lastFile = file;
   els.result.classList.remove('show');
+  els.maker.classList.remove('show');
   showStatus('Reading the file…');
   try {
     const out = await inspect(file);
@@ -617,6 +758,71 @@ async function run(file) {
     showStatus('The file could not be read: ' + (err && err.message ? err.message : 'unknown reason') + '.');
   }
 }
+
+// Copy the picture, write the mark into the lowest bit of the first pixels,
+// and hand back a PNG. Nothing leaves the page.
+function stampPicture(file, name) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => reject(new Error('the picture could not be opened'));
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+
+      const picture = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = picture.data;
+      const payload = new TextEncoder().encode(markText(name));
+      const bytes = [payload.length, ...payload];
+      const bits = [];
+      for (const byte of bytes) {
+        for (let i = 7; i >= 0; i--) bits.push((byte >> i) & 1);
+      }
+      if (bits.length > data.length * 0.75) {
+        reject(new Error('the picture is too small to hold a mark'));
+        URL.revokeObjectURL(url);
+        return;
+      }
+
+      let bit = 0;
+      for (let p = 0; p < data.length && bit < bits.length; p += 4) {
+        for (let ch = 0; ch < 3 && bit < bits.length; ch++) {
+          data[p + ch] = (data[p + ch] & 0xfe) | bits[bit++];
+        }
+      }
+
+      ctx.putImageData(picture, 0, 0);
+      URL.revokeObjectURL(url);
+      resolve(canvas);
+    };
+    img.src = url;
+  });
+}
+
+els.markGo.addEventListener('click', async () => {
+  if (!lastFile) return;
+  els.markGo.disabled = true;
+  els.markNote.textContent = 'Making the marked copy…';
+  try {
+    const canvas = await stampPicture(lastFile, els.markName.value);
+    const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = (lastFile.name.replace(/\.[^.]+$/, '') || 'picture') + '-marked.png';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    els.markNote.textContent = 'The marked copy is in your downloads. Drop it back here to check the mark.';
+  } catch (err) {
+    els.markNote.textContent = 'The mark was not made: ' + (err && err.message ? err.message : 'unknown reason') + '.';
+  } finally {
+    els.markGo.disabled = false;
+  }
+});
 
 els.drop.addEventListener('click', () => els.file.click());
 els.file.addEventListener('change', () => run(els.file.files[0]));
