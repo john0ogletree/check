@@ -431,26 +431,51 @@ function exifFields(bytes, text) {
   let tiff = -1;
   let area = '';
 
+  // A block starts with the byte order mark and the number 42.
+  function tiffAt(p) {
+    if (p < 0 || p + 8 > b.length) return false;
+    const order = b[p] === 0x49 ? 0x49 : (b[p] === 0x4d ? 0x4d : 0);
+    if (!order || b[p + 1] !== order) return false;
+    return u16(b, p + 2, order === 0x49) === 42;
+  }
+
+  function useBlock(p) {
+    if (!tiffAt(p)) return false;
+    tiff = p;
+    area = text.slice(p, p + 65536);
+    return true;
+  }
+
+  // A HEIC item name also holds "Exif" and two zero bytes, so the block itself
+  // must come next. When it does not, the other containers are tried.
   const exifAt = text.indexOf('Exif\0\0');
-  if (exifAt >= 0) {
+  let inSegment = false;
+  if (exifAt >= 0 && tiffAt(exifAt + 6)) {
     tiff = exifAt + 6;
     const segStart = exifAt - 4;
     const segLen = segStart >= 0 ? ((b[segStart + 2] << 8) | b[segStart + 3]) : 0;
     const segEnd = segStart + segLen;
     if (segLen > 8 && segEnd > tiff && segEnd <= b.length) area = text.slice(tiff, segEnd);
-  } else {
-    // A PNG eXIf chunk, or a WebP EXIF chunk, holds the same block with no name.
-    for (const tag of ['eXIf', 'EXIF']) {
-      const at = text.indexOf(tag);
-      if (at < 0) continue;
-      const start = at + 4;
-      const first = b[start];
-      const second = b[start + 1];
-      if ((first === 0x49 && second === 0x49) || (first === 0x4d && second === 0x4d)) {
-        tiff = start;
-        area = text.slice(start, start + 65536);
-        break;
-      }
+    inSegment = true;
+  }
+
+  // A PNG eXIf chunk puts the block straight after the chunk name.
+  if (!inSegment) {
+    const png = text.indexOf('eXIf');
+    inSegment = png >= 0 && useBlock(png + 4);
+  }
+  // A WebP EXIF chunk puts a four byte size between the name and the block.
+  if (!inSegment) {
+    const webp = text.indexOf('EXIF');
+    inSegment = webp >= 0 && useBlock(webp + 8);
+  }
+  // A HEIC Exif box keeps the block behind two pad bytes, or behind a four
+  // byte offset. The item name farther up can look the same, so every
+  // "Exif" in the window is tried, and the first real block wins.
+  if (!inSegment) {
+    for (let at = text.indexOf('Exif'), tries = 0; at >= 0 && tries < 32; at = text.indexOf('Exif', at + 1), tries++) {
+      const off = u32(b, at + 4, false);
+      if (useBlock(at + 6) || useBlock(at + 8) || (off < 4096 && useBlock(at + 8 + off))) break;
     }
   }
 
@@ -571,7 +596,12 @@ function containerOf(bytes) {
   if (b.length > 7 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'PNG picture';
   if (b.length > 5 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return 'GIF picture';
   if (b.length > 11 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'WebP picture';
-  if (b.length > 11 && String.fromCharCode(b[4], b[5], b[6], b[7]) === 'ftyp') return 'MP4 or MOV video';
+  if (b.length > 11 && String.fromCharCode(b[4], b[5], b[6], b[7]) === 'ftyp') {
+    const brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
+    if (['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1'].includes(brand)) return 'HEIC picture';
+    if (brand === 'avif' || brand === 'avis') return 'AVIF picture';
+    return 'MP4 or MOV video';
+  }
   if (b.length > 3 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'WebM video';
   if (b.length > 3 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'PDF document';
   return 'other file';
@@ -587,7 +617,8 @@ function extensionFits(ext, container) {
   const map = {
     jpg: 'JPEG picture', jpeg: 'JPEG picture', png: 'PNG picture', gif: 'GIF picture',
     webp: 'WebP picture', mp4: 'MP4 or MOV video', mov: 'MP4 or MOV video',
-    webm: 'WebM video', pdf: 'PDF document'
+    webm: 'WebM video', pdf: 'PDF document',
+    heic: 'HEIC picture', heif: 'HEIC picture', avif: 'AVIF picture'
   };
   const expected = map[ext];
   if (!expected) return null;
@@ -636,10 +667,13 @@ async function inspect(file) {
   );
 
   const isPicture = container === 'JPEG picture' || container === 'PNG picture'
-    || container === 'WebP picture' || container === 'GIF picture';
+    || container === 'WebP picture' || container === 'GIF picture'
+    || container === 'HEIC picture' || container === 'AVIF picture';
   const isVideo = container === 'MP4 or MOV video' || container === 'WebM video';
   const cred = readCredential(text);
-  const exif = /Exif\0\0/.test(text) || /http:\/\/ns\.adobe\.com\/xap/.test(text);
+  const found = exifFields(bytes, text);
+  const fields = found || {};
+  const exif = /Exif\0\0/.test(text) || /http:\/\/ns\.adobe\.com\/xap/.test(text) || !!found;
   if (isPicture) {
     rule(
       'No metadata block at all',
@@ -663,7 +697,6 @@ async function inspect(file) {
     );
   }
 
-  const fields = exifFields(bytes, text) || {};
   const make = fields.make || null;
   rule(
     'A camera make is recorded',
