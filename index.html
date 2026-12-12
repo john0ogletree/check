@@ -353,20 +353,11 @@ const WORKFLOW_WORDS = [
   'seed:', 'karras', 'euler a', 'dpm++', 'prompt:'
 ];
 
-const CAMERA_MAKES = [
-  'Canon', 'NIKON', 'SONY', 'FUJIFILM', 'OLYMPUS', 'Panasonic', 'Leica',
-  'GoPro', 'Apple', 'samsung', 'Google', 'Motorola', 'OnePlus', 'Xiaomi',
-  'Hasselblad', 'Pentax', 'Sigma',
-  'Kodak', 'EASTMAN KODAK', 'RECONYX', 'Casio', 'Ricoh', 'Minolta',
-  'Konica', 'Sanyo', 'Nokia', 'Huawei', 'realme', 'Insta360',
-  'Blackmagic', 'Mamiya', 'Contax', 'Leaf Imaging', 'DJI-L', 'DJI Mini'
-];
-
-// A name shorter than five letters is left out on purpose. "DJI" was tried
-// and hit inside compressed video bytes, so only longer forms are listed.
-
-// Some cameras leave the make out and write only the camera name. Only names
-// long enough to be safe count, so a short token cannot match random bytes.
+// Some cameras leave the make out and write only the camera name, and one
+// trail camera put its name in the maker note. These names are searched for
+// inside the EXIF block only, never in the rest of the file. A name shorter
+// than five letters is left out on purpose: "DJI" was tried and hit inside
+// compressed video bytes.
 const CAMERA_NAMES = [
   'Canon EOS', 'EOS ', 'DIGITAL IXUS', 'PowerShot', 'FinePix', 'COOLPIX',
   'DIGIMAX', 'DMC-F', 'LUMIX', 'CYBER-SHOT', 'STYLUS', 'PENTAX K',
@@ -420,6 +411,83 @@ function readMark(data) {
   if (markCheck(body) !== parts[3]) return null;
   const day = parts[2];
   return { name: parts[1], date: day.slice(0, 4) + '-' + day.slice(4, 6) + '-' + day.slice(6, 8) };
+}
+
+function u16(b, p, little) {
+  return little ? (b[p] | (b[p + 1] << 8)) : ((b[p] << 8) | b[p + 1]);
+}
+
+function u32(b, p, little) {
+  return little
+    ? (b[p] | (b[p + 1] << 8) | (b[p + 2] << 16) | (b[p + 3] << 24)) >>> 0
+    : ((b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3]) >>> 0;
+}
+
+// Read the camera fields from the EXIF block itself: make (0x010F), camera
+// name (0x0110) and software (0x0131). Only these fields count, so a brand
+// word inside a picture's pixels can never match.
+function exifFields(bytes, text) {
+  const b = bytes;
+  let tiff = -1;
+  let area = '';
+
+  const exifAt = text.indexOf('Exif\0\0');
+  if (exifAt >= 0) {
+    tiff = exifAt + 6;
+    const segStart = exifAt - 4;
+    const segLen = segStart >= 0 ? ((b[segStart + 2] << 8) | b[segStart + 3]) : 0;
+    const segEnd = segStart + segLen;
+    if (segLen > 8 && segEnd > tiff && segEnd <= b.length) area = text.slice(tiff, segEnd);
+  } else {
+    // A PNG eXIf chunk, or a WebP EXIF chunk, holds the same block with no name.
+    for (const tag of ['eXIf', 'EXIF']) {
+      const at = text.indexOf(tag);
+      if (at < 0) continue;
+      const start = at + 4;
+      const first = b[start];
+      const second = b[start + 1];
+      if ((first === 0x49 && second === 0x49) || (first === 0x4d && second === 0x4d)) {
+        tiff = start;
+        area = text.slice(start, start + 65536);
+        break;
+      }
+    }
+  }
+
+  if (tiff < 0) return null;
+  const little = b[tiff] === 0x49;
+  if (u16(b, tiff + 2, little) !== 42) return null;
+
+  const ifd = tiff + u32(b, tiff + 4, little);
+  if (ifd + 2 > b.length) return null;
+  const count = u16(b, ifd, little);
+  const out = {};
+
+  for (let n = 0; n < count; n++) {
+    const entry = ifd + 2 + n * 12;
+    if (entry + 12 > b.length) break;
+    const id = u16(b, entry, little);
+    if (id !== 0x010f && id !== 0x0110 && id !== 0x0131) continue;
+    const type = u16(b, entry + 2, little);
+    const num = u32(b, entry + 4, little);
+    if (type !== 2 || num === 0 || num > 512) continue;
+    const at = num <= 4 ? entry + 8 : tiff + u32(b, entry + 8, little);
+    if (at + num > b.length) continue;
+    let value = '';
+    for (let k = 0; k < num; k++) {
+      const c = b[at + k];
+      if (!c) break;
+      value += String.fromCharCode(c);
+    }
+    value = value.trim();
+    if (!value) continue;
+    if (id === 0x010f) out.make = value;
+    else if (id === 0x0110) out.name = value;
+    else out.software = value;
+  }
+
+  out.area = area;
+  return out;
 }
 
 // Content credentials (C2PA) leave their part names as plain text.
@@ -588,22 +656,33 @@ async function inspect(file) {
     );
   }
 
-  const make = firstMatch(CAMERA_MAKES, text);
+  const fields = exifFields(bytes, text) || {};
+  const make = fields.make || null;
   rule(
     'A camera make is recorded',
     make
-      ? 'The metadata names a camera maker: "' + make + '". This points away from synthetic.'
-      : 'No camera maker is recorded, which is common for exports and screenshots.',
+      ? 'The EXIF make field says "' + make + '". This points away from synthetic.'
+      : 'No EXIF make field is recorded, which is common for exports and screenshots.',
     -20,
     !!make
   );
 
-  const cameraName = make ? null : firstMatch(CAMERA_NAMES, text);
+  let cameraName = make ? null : (fields.name || null);
+  let nameInNote = false;
+  if (!cameraName && !make && fields.area) {
+    const found = firstMatch(CAMERA_NAMES, fields.area);
+    if (found) {
+      cameraName = found;
+      nameInNote = true;
+    }
+  }
   rule(
     'A camera name is recorded',
     cameraName
-      ? 'The metadata names a camera: "' + cameraName.trim() + '". This points away from synthetic.'
-      : 'No camera name is recorded without a maker.',
+      ? (nameInNote
+        ? 'The EXIF block names a camera: "' + cameraName + '". This points away from synthetic.'
+        : 'The EXIF camera field says "' + cameraName + '". This points away from synthetic.')
+      : 'No EXIF camera name is recorded without a maker.',
     -12,
     !!cameraName
   );
