@@ -356,7 +356,21 @@ const WORKFLOW_WORDS = [
 const CAMERA_MAKES = [
   'Canon', 'NIKON', 'SONY', 'FUJIFILM', 'OLYMPUS', 'Panasonic', 'Leica',
   'GoPro', 'Apple', 'samsung', 'Google', 'Motorola', 'OnePlus', 'Xiaomi',
-  'Hasselblad', 'Pentax', 'Sigma'
+  'Hasselblad', 'Pentax', 'Sigma',
+  'Kodak', 'EASTMAN KODAK', 'RECONYX', 'Casio', 'Ricoh', 'Minolta',
+  'Konica', 'Sanyo', 'Nokia', 'Huawei', 'realme', 'Insta360',
+  'Blackmagic', 'Mamiya', 'Contax', 'Leaf Imaging', 'DJI-L', 'DJI Mini'
+];
+
+// A name shorter than five letters is left out on purpose. "DJI" was tried
+// and hit inside compressed video bytes, so only longer forms are listed.
+
+// Some cameras leave the make out and write only the camera name. Only names
+// long enough to be safe count, so a short token cannot match random bytes.
+const CAMERA_NAMES = [
+  'Canon EOS', 'EOS ', 'DIGITAL IXUS', 'PowerShot', 'FinePix', 'COOLPIX',
+  'DIGIMAX', 'DMC-F', 'LUMIX', 'CYBER-SHOT', 'STYLUS', 'PENTAX K',
+  'DSC-', 'NEX-', 'ILCE-', 'HC500', 'CX7530'
 ];
 
 const EDITORS = [
@@ -582,6 +596,16 @@ async function inspect(file) {
       : 'No camera maker is recorded, which is common for exports and screenshots.',
     -20,
     !!make
+  );
+
+  const cameraName = make ? null : firstMatch(CAMERA_NAMES, text);
+  rule(
+    'A camera name is recorded',
+    cameraName
+      ? 'The metadata names a camera: "' + cameraName.trim() + '". This points away from synthetic.'
+      : 'No camera name is recorded without a maker.',
+    -12,
+    !!cameraName
   );
 
   const editor = firstMatch(EDITORS, text);

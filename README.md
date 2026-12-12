@@ -20,6 +20,7 @@ Every check is a plain hand-written rule. The rules read the first 4 MB of the f
 | Workbench settings stored in the file (for example "negative prompt", "sampler", "steps:") | +35 |
 | No metadata block at all (pictures only) | +10 |
 | A camera make is recorded | −20 |
+| A camera name is recorded, with no make named | −12 |
 | An editor is recorded | 0 (no points either way) |
 | A text block inside a PNG | +5 |
 | A standard video encoder is named (videos only) | −10 |
@@ -29,7 +30,7 @@ Every check is a plain hand-written rule. The rules read the first 4 MB of the f
 | Length and height fit a 64 pixel grid, with no camera data at all | +6 |
 | A perfect square, with no camera data at all | +4 |
 
-The score adds the points of the rules that match, and stops at 0 and at 100. "Camera data" means an EXIF or XMP block, or a camera name from the list. A picture that carries any of it keeps the grid and square rules at zero, because a real camera can produce those sizes.
+The score adds the points of the rules that match, and stops at 0 and at 100. "Camera data" means an EXIF or XMP block, or a camera name from either list. The second list is used when a file leaves the make out: a trail camera wrote only "HC500". Names shorter than five letters are left out, because a short name such as "DJI" also hides inside compressed video bytes. A picture that carries any of it keeps the grid and square rules at zero, because a real camera can produce those sizes.
 
 The editor rule also carries no points: nearly every edited photo has GIMP or Photoshop in it, and editing is not a synthetic sign. The rule still shows, so you can see that the file was edited.
 
@@ -63,4 +64,4 @@ OM1|<name>|<YYYYMMDD>|<check>
 
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v7`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v9`; change that name when the page changes in a way the old copy must not keep.
