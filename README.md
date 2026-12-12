@@ -20,16 +20,18 @@ Every check is a plain hand-written rule. The rules read the first 4 MB of the f
 | Workbench settings stored in the file (for example "negative prompt", "sampler", "steps:") | +35 |
 | No metadata block at all (pictures only) | +10 |
 | A camera make is recorded | −20 |
-| An editor is recorded | +5 |
+| An editor is recorded | 0 (no points either way) |
 | A text block inside a PNG | +5 |
 | A standard video encoder is named (videos only) | −10 |
 | A content credential is in the file, with no synthetic name | −12 |
 | A self-declared Origin Mark is in the picture | 0 (no points either way) |
 | The file ending does not match the real format | +8 |
-| Length and height fit a 64 pixel grid, with no camera record | +6 |
-| A perfect square, with no camera record | +4 |
+| Length and height fit a 64 pixel grid, with no camera data at all | +6 |
+| A perfect square, with no camera data at all | +4 |
 
-The score adds the points of the rules that match, and stops at 0 and at 100.
+The score adds the points of the rules that match, and stops at 0 and at 100. "Camera data" means an EXIF or XMP block, or a camera name from the list. A picture that carries any of it keeps the grid and square rules at zero, because a real camera can produce those sizes.
+
+The editor rule also carries no points: nearly every edited photo has GIMP or Photoshop in it, and editing is not a synthetic sign. The rule still shows, so you can see that the file was edited.
 
 - 0 to 20: very few synthetic signs.
 - 21 to 45: some synthetic signs.
@@ -61,4 +63,4 @@ OM1|<name>|<YYYYMMDD>|<check>
 
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v6`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v7`; change that name when the page changes in a way the old copy must not keep.

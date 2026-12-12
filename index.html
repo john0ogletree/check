@@ -588,9 +588,9 @@ async function inspect(file) {
   rule(
     'An editor is recorded',
     editor
-      ? 'An editing tool saved this file: "' + editor + '". That says the file was edited, not how it was made.'
+      ? 'An editing tool saved this file: "' + editor + '". That says the file was edited, not how it was made, so it adds no points either way.'
       : 'No editing tool is recorded.',
-    5,
+    0,
     !!editor
   );
 
@@ -666,19 +666,23 @@ async function inspect(file) {
       rule(
         'Length and height fit a 64 pixel grid',
         w + '×' + h + (tidy
-          ? ' fits the 64 pixel output grid that many synthetic tools use.'
+          ? (exif || make
+            ? ' fits a 64 pixel grid, but the picture carries camera data, so a camera can produce this size.'
+            : ' fits the 64 pixel output grid that many synthetic tools use, and the file carries no camera data.')
           : ' does not fit the usual 64 pixel output grid.'),
         6,
-        tidy && !make
+        tidy && !make && !exif
       );
       const square = w === h;
       rule(
         'A perfect square',
         square
-          ? 'The picture is square, a common default for synthetic output.'
+          ? (exif || make
+            ? 'The picture is square, but it carries camera data, so a camera can produce this size.'
+            : 'The picture is square, a common default for synthetic output, with no camera data in the file.')
           : 'The picture is not square.',
         4,
-        square && !make
+        square && !make && !exif
       );
     }
     URL.revokeObjectURL(url);

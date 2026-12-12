@@ -1,7 +1,7 @@
 // Keeps the page itself so it opens with no network.
 // The rules need no network; only a picture link does.
 
-const CACHE = 'origin-checker-v6';
+const CACHE = 'origin-checker-v7';
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
