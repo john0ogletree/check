@@ -32,7 +32,7 @@ Every check is a plain hand-written rule. The rules read the first 4 MB of the f
 
 The score adds the points of the rules that match, and stops at 0 and at 100. "Camera data" means an EXIF or XMP block, or a camera field that names a maker.
 
-The make and the camera name come from the EXIF fields themselves, not from searching the bytes for brand words. The page reads the EXIF block the way a camera writes it: the byte order, the field table, then field `0x010F` (make) and field `0x0110` (camera name). Any brand counts, including one that is not on a list, and a brand word inside a picture's pixels can never match.
+The make and the camera name come from the EXIF fields themselves, not from searching the bytes for brand words. The page reads the EXIF block the way a camera writes it: the byte order, the field table, then field `0x010F` (make) and field `0x0110` (camera name). Some tools leave the first field table empty and put the fields in the next one, so the page follows that link, up to four tables. Any brand counts, including one that is not on a list, and a brand word inside a picture's pixels can never match.
 
 A short name list is used in one case only: a maker that writes no make and no camera field, but puts the name inside its own maker note. The trail camera is one. That search runs inside the EXIF block alone, never in the rest of the file, and names shorter than five letters are left out, because a short name such as "DJI" also hides inside compressed video bytes. A picture that carries any of it keeps the grid and square rules at zero, because a real camera can produce those sizes.
 
@@ -68,4 +68,4 @@ OM1|<name>|<YYYYMMDD>|<check>
 
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v10`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v11`; change that name when the page changes in a way the old copy must not keep.

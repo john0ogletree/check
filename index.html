@@ -458,32 +458,39 @@ function exifFields(bytes, text) {
   const little = b[tiff] === 0x49;
   if (u16(b, tiff + 2, little) !== 42) return null;
 
-  const ifd = tiff + u32(b, tiff + 4, little);
-  if (ifd + 2 > b.length) return null;
-  const count = u16(b, ifd, little);
   const out = {};
+  let ifd = tiff + u32(b, tiff + 4, little);
 
-  for (let n = 0; n < count; n++) {
-    const entry = ifd + 2 + n * 12;
-    if (entry + 12 > b.length) break;
-    const id = u16(b, entry, little);
-    if (id !== 0x010f && id !== 0x0110 && id !== 0x0131) continue;
-    const type = u16(b, entry + 2, little);
-    const num = u32(b, entry + 4, little);
-    if (type !== 2 || num === 0 || num > 512) continue;
-    const at = num <= 4 ? entry + 8 : tiff + u32(b, entry + 8, little);
-    if (at + num > b.length) continue;
-    let value = '';
-    for (let k = 0; k < num; k++) {
-      const c = b[at + k];
-      if (!c) break;
-      value += String.fromCharCode(c);
+  // Some tools leave the first field table empty and put the fields in the
+  // next one, which normally describes the small preview picture. Follow the
+  // links, up to four tables, so those fields are still read.
+  for (let table = 0; table < 4 && ifd > 0 && ifd + 2 <= b.length; table++) {
+    const count = u16(b, ifd, little);
+    for (let n = 0; n < count; n++) {
+      const entry = ifd + 2 + n * 12;
+      if (entry + 12 > b.length) break;
+      const id = u16(b, entry, little);
+      if (id !== 0x010f && id !== 0x0110 && id !== 0x0131) continue;
+      const type = u16(b, entry + 2, little);
+      const num = u32(b, entry + 4, little);
+      if (type !== 2 || num === 0 || num > 512) continue;
+      const at = num <= 4 ? entry + 8 : tiff + u32(b, entry + 8, little);
+      if (at + num > b.length) continue;
+      let value = '';
+      for (let k = 0; k < num; k++) {
+        const c = b[at + k];
+        if (!c) break;
+        value += String.fromCharCode(c);
+      }
+      value = value.trim();
+      if (!value) continue;
+      if (id === 0x010f) { if (!out.make) out.make = value; }
+      else if (id === 0x0110) { if (!out.name) out.name = value; }
+      else if (!out.software) out.software = value;
     }
-    value = value.trim();
-    if (!value) continue;
-    if (id === 0x010f) out.make = value;
-    else if (id === 0x0110) out.name = value;
-    else out.software = value;
+    const nextAt = ifd + 2 + count * 12;
+    if (nextAt + 4 > b.length) break;
+    ifd = tiff + u32(b, nextAt, little);
   }
 
   out.area = area;
