@@ -427,8 +427,14 @@ function u32(b, p, little) {
 // the meta box. An Exif item can sit anywhere in the file, so this table is
 // the only sure way to find it. It returns the start of the item.
 function heifExifItem(b, text) {
-  const meta = text.indexOf('meta');
-  if (meta < 4) return -1;
+  for (let meta = text.indexOf('meta'), tries = 0; meta >= 4 && tries < 64; meta = text.indexOf('meta', meta + 1), tries++) {
+    const at = exifItemInMeta(b, text, meta);
+    if (at >= 0) return at;
+  }
+  return -1;
+}
+
+function exifItemInMeta(b, text, meta) {
   const start = meta - 4;
   const size = u32(b, start, false);
   if (size < 16 || start + size > b.length) return -1;
@@ -564,8 +570,9 @@ function exifFields(bytes, text) {
       if (useBlock(at + 6) || useBlock(at + 8) || (off < 4096 && useBlock(at + 8 + off))) break;
     }
   }
-  // Some AVIF and HEIC files keep the block in an item that the table names.
-  // The string above is only the item name in that case, so the table decides.
+  // A HEIC or AVIF file can keep the block in an item that the table names.
+  // A video can list an item the same way, so the table decides there too.
+  // This only reads the block; each rule then decides what it means.
   if (!inSegment) {
     const item = heifExifItem(b, text);
     if (item >= 0) {
@@ -792,19 +799,24 @@ async function inspect(file) {
     );
   }
 
-  const make = fields.make || null;
+  // A video can list an Exif item too, and a camera block is easy to copy
+  // into one. These two rules read still pictures only, so a video keeps
+  // them at zero and the encoder rule speaks for it.
+  const make = isPicture ? (fields.make || null) : null;
   rule(
     'A camera make is recorded',
-    make
-      ? 'The EXIF make field says "' + make + '". This points away from synthetic.'
-      : 'No EXIF make field is recorded, which is common for exports and screenshots.',
+    !isPicture
+      ? 'This rule reads still pictures only, so a video keeps it at zero.'
+      : (make
+        ? 'The EXIF make field says "' + make + '". This points away from synthetic.'
+        : 'No EXIF make field is recorded, which is common for exports and screenshots.'),
     -20,
     !!make
   );
 
-  let cameraName = make ? null : (fields.name || null);
+  let cameraName = isPicture && !make ? (fields.name || null) : null;
   let nameInNote = false;
-  if (!cameraName && !make && fields.area) {
+  if (isPicture && !cameraName && !make && fields.area) {
     const found = firstMatch(CAMERA_NAMES, fields.area);
     if (found) {
       cameraName = found;
@@ -817,9 +829,11 @@ async function inspect(file) {
       ? (nameInNote
         ? 'The EXIF block names a camera: "' + cameraName + '". This points away from synthetic.'
         : 'The EXIF camera field says "' + cameraName + '". This points away from synthetic.')
-      : (make
-        ? 'The make field above already names a camera, so this adds nothing.'
-        : 'No EXIF camera name is recorded without a maker.'),
+      : (!isPicture
+        ? 'This rule reads still pictures only, so a video keeps it at zero.'
+        : (make
+          ? 'The make field above already names a camera, so this adds nothing.'
+          : 'No EXIF camera name is recorded without a maker.')),
     -12,
     !!cameraName
   );

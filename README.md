@@ -19,8 +19,8 @@ Every check is a plain hand-written rule. The rules read the first 4 MB of the f
 | Named synthetic signature in the bytes | +55 |
 | Workbench settings stored in the file (for example "negative prompt", "sampler", "steps:") | +35 |
 | No metadata block at all (pictures only) | +10 |
-| A camera make is recorded | −20 |
-| A camera name is recorded, with no make named | −12 |
+| A camera make is recorded (pictures only) | −20 |
+| A camera name is recorded, with no make named (pictures only) | −12 |
 | An editor is recorded | 0 (no points either way) |
 | A text block inside a PNG | +5 |
 | A standard video encoder is named (videos only) | −10 |
@@ -37,6 +37,8 @@ The make and the camera name come from the EXIF fields themselves, not from sear
 The same field reader runs on every container the page knows: a JPEG or MOV segment, a PNG `eXIf` chunk, a WebP `EXIF` chunk and a HEIC or AVIF `Exif` box. A WebP chunk and a HEIC box put four bytes between the name and the block, so the page skips them. A HEIC or AVIF file can also keep the block in an item that sits anywhere in the file; the page then reads the file's own item table to find it. A HEIC or AVIF file is named a picture, not a video, so it gets the picture rules.
 
 A short name list is used in one case only: a maker that writes no make and no camera field, but puts the name inside its own maker note. The trail camera is one. That search runs inside the EXIF block alone, never in the rest of the file, and names shorter than five letters are left out, because a short name such as "DJI" also hides inside compressed video bytes. A picture that carries any of it keeps the grid and square rules at zero, because a real camera can produce those sizes.
+
+The two camera rules read still pictures only. A video can list an Exif item, and a camera block is easy to copy into one, so a video keeps these rules at zero. The encoder rule speaks for a video instead.
 
 The editor rule also carries no points: nearly every edited photo has GIMP or Photoshop in it, and editing is not a synthetic sign. The rule still shows, so you can see that the file was edited.
 
@@ -70,4 +72,4 @@ OM1|<name>|<YYYYMMDD>|<check>
 
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v14`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v15`; change that name when the page changes in a way the old copy must not keep.
