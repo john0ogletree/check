@@ -2,7 +2,7 @@
 
 A page at [check.jao.life](https://check.jao.life). Drop a file. It reads the file's own bytes with hand-written rules and lists the synthetic signals the file carries, as a rule match score out of 100.
 
-It also does two things an account-based checker cannot: it reads the **content credential** a file carries, and it lets any maker stamp an **Origin Mark** into a picture here, then read it back. No upload, no account, and the rules are public.
+It also does two things an account-based checker cannot: it reads the **content credential** a file carries, and it lets any maker stamp an **Origin Mark** into a picture here, then read it back. No upload, no account, and the rules are public. The mark is **self-declared** and **easy to copy**, so it never adds or takes points.
 
 A hidden mark written by a maker can only be read by that maker's checker. This page has no such lock. It reports every signal it can find, and about a picture it can also say "a person marked this here, on this day".
 
@@ -24,7 +24,7 @@ Every check is a plain hand-written rule. The rules read the first 4 MB of the f
 | A text block inside a PNG | +5 |
 | A standard video encoder is named (videos only) | −10 |
 | A content credential is in the file, with no synthetic name | −12 |
-| A readable Origin Mark is stamped in the picture | −15 |
+| A self-declared Origin Mark is in the picture | 0 (no points either way) |
 | The file ending does not match the real format | +8 |
 | Length and height fit a 64 pixel grid, with no camera record | +6 |
 | A perfect square, with no camera record | +4 |
@@ -47,7 +47,7 @@ The signature is **not** checked here. The page reports a claim, not proof. Full
 
 ## The Origin Mark
 
-An open mark any maker can use. Press "Download a marked copy" and this page writes it into the picture, then gives back a PNG. The text is short:
+A self-declared label any maker can use. Press "Download a marked copy" and this page writes it into the picture, then gives back a PNG. The text is short:
 
 ```
 OM1|<name>|<YYYYMMDD>|<check>
@@ -57,7 +57,8 @@ OM1|<name>|<YYYYMMDD>|<check>
 - The check is a small hand-written hash of the first three fields, so a damaged bit is caught and the mark is refused, not half read.
 - The mark lives in the pixels. It survives a copy as PNG. A lossy save, a crop or a resize breaks it. That is the honest limit of a mark this simple.
 - Anyone can read it with the same rules. No key, no account and no shared secret.
+- Because it needs no secret, anyone can write this exact mark into any picture, and anyone can copy it from one picture to another. It says what a maker typed, nothing more. It is not proof of who made the picture, and the score gives it **no points**, so a mark can never make a file look more real or less real.
 
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v4`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v5`; change that name when the page changes in a way the old copy must not keep.
