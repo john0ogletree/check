@@ -112,6 +112,37 @@
 
   .hint { margin: 0.6rem 0 0; font-size: 0.85em; color: var(--muted); }
 
+  .row { display: flex; gap: 0.5rem; margin-top: 1rem; }
+
+  .row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.7rem 0.85rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font: inherit;
+  }
+
+  .row input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .row button {
+    padding: 0.7rem 1rem;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    color: #06221a;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (prefers-color-scheme: light) { .row button { color: #ffffff; } }
+
+  .row button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .row button[disabled] { opacity: 0.5; cursor: default; }
+
   .status {
     display: none;
     margin-top: 1.1rem;
@@ -236,6 +267,12 @@
 
   <p class="hint">Pictures and video have the most rules. Other files still get the byte and signature checks.</p>
 
+  <div class="row">
+    <input type="url" id="url" inputmode="url" placeholder="https://…/picture.jpg" aria-label="Picture link">
+    <button type="button" id="linkBtn">Check link</button>
+  </div>
+  <p class="hint">A link must point straight at a picture file. A browser can only read a file that its server allows it to share.</p>
+
   <div class="status" id="status" role="status" aria-live="polite"></div>
 
   <section class="result" id="result" aria-live="polite">
@@ -273,8 +310,8 @@ const SYNTHETIC_SIGNATURES = [
   'trainedAlgorithmicMedia', 'ContentCredentials', 'Stable Diffusion',
   'Midjourney', 'Adobe Firefly', 'ComfyUI', 'NovelAI', 'InvokeAI',
   'AUTOMATIC1111', 'gpt-image', 'dall-e', 'Ideogram', 'DreamStudio',
-  'NightCafe', 'Craiyon', 'Bing Image Creator', 'Playground AI',
-  'Recraft', 'Leonardo AI', 'Runway ML', 'Firefly'
+  'NightCafe', 'Craiyon', 'Bing Image Creator', 'Recraft', 'Runway ML',
+  'Firefly'
 ];
 
 const WORKFLOW_WORDS = [
@@ -295,9 +332,18 @@ const EDITORS = [
 
 const PNG_TEXT = ['tEXt', 'iTXt', 'zTXt'];
 
+// Video files carry no EXIF. Their maker leaves an encoder name instead.
+const ENCODERS = [
+  'Lavf', 'HandBrake', 'x264', 'x265', 'libvpx', 'ffmpeg', 'VideoToolbox',
+  'Adobe Premiere', 'Final Cut', 'DaVinci Resolve', 'CapCut', 'QuickTime',
+  'GPAC', 'VLC', 'mpeg4', 'avc1', 'hvc1'
+];
+
 const els = {
   drop: document.getElementById('drop'),
   file: document.getElementById('file'),
+  url: document.getElementById('url'),
+  linkBtn: document.getElementById('linkBtn'),
   status: document.getElementById('status'),
   result: document.getElementById('result'),
   scoreValue: document.getElementById('scoreValue'),
@@ -398,14 +444,26 @@ async function inspect(file) {
     || container === 'WebP picture' || container === 'GIF picture';
   const isVideo = container === 'MP4 or MOV video' || container === 'WebM video';
   const exif = /Exif\0\0/.test(text) || /http:\/\/ns\.adobe\.com\/xap/.test(text);
-  if (isPicture || isVideo) {
+  if (isPicture) {
     rule(
       'No metadata block at all',
       exif
-        ? 'The file carries an EXIF or XMP block that can be read.'
-        : 'The file carries no EXIF or XMP block.',
+        ? 'The picture carries an EXIF or XMP block that can be read.'
+        : 'The picture carries no EXIF or XMP block.',
       10,
       !exif
+    );
+  }
+
+  if (isVideo) {
+    const encoder = firstMatch(ENCODERS, text);
+    rule(
+      'A standard video encoder is recorded',
+      encoder
+        ? 'The file names a common encoder: "' + encoder + '". This points to a normal capture and export path.'
+        : 'No common encoder name is stored in the first 4 MB.',
+      -10,
+      !!encoder
     );
   }
 
@@ -562,6 +620,31 @@ async function run(file) {
 
 els.drop.addEventListener('click', () => els.file.click());
 els.file.addEventListener('change', () => run(els.file.files[0]));
+
+async function runLink(link) {
+  els.linkBtn.disabled = true;
+  showStatus('Fetching the picture…');
+  try {
+    const res = await fetch(link);
+    if (!res.ok) throw new Error('the link answered ' + res.status);
+    const blob = await res.blob();
+    if (!blob.type.startsWith('image/')) throw new Error('that link is not a picture file');
+    const name = link.split('/').pop().split('?')[0] || 'picture';
+    els.url.value = '';
+    await run(new File([blob], name, { type: blob.type }));
+  } catch (err) {
+    showStatus('The picture could not be read: ' + (err && err.message ? err.message : 'unknown reason')
+      + '. The server must allow this page to read the file.');
+  } finally {
+    els.linkBtn.disabled = false;
+  }
+}
+
+els.linkBtn.addEventListener('click', () => {
+  const link = els.url.value.trim();
+  if (link) runLink(link);
+});
+els.url.addEventListener('keydown', (e) => { if (e.key === 'Enter') els.linkBtn.click(); });
 els.drop.addEventListener('dragover', (e) => { e.preventDefault(); els.drop.classList.add('over'); });
 els.drop.addEventListener('dragleave', () => els.drop.classList.remove('over'));
 els.drop.addEventListener('drop', (e) => {

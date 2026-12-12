@@ -14,10 +14,11 @@ Every check is a plain hand-written rule. The rules read the first 4 MB of the f
 | --- | --- |
 | Named synthetic signature in the bytes | +55 |
 | Workbench settings stored in the file (for example "negative prompt", "sampler", "steps:") | +35 |
-| No metadata block at all | +10 |
+| No metadata block at all (pictures only) | +10 |
 | A camera make is recorded | −20 |
 | An editor is recorded | +5 |
 | A text block inside a PNG | +5 |
+| A standard video encoder is named (videos only) | −10 |
 | The file ending does not match the real format | +8 |
 | Length and height fit a 64 pixel grid, with no camera record | +6 |
 | A perfect square, with no camera record | +4 |
