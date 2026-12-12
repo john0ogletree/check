@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origin Checker — hand-written checks on any file</title>
+<meta name="description" content="Hand-coded, deterministic checks that read a file's own bytes and report the synthetic signals it carries. No outside calls, no black boxes.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111111'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='15' font-weight='600' fill='%237fd0b0' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-2: #1b1b1d;
+    --border: #262626;
+    --text: #ededed;
+    --muted: #9a9aa4;
+    --accent: #7fd0b0;
+    --warn: #f0a12a;
+    --bad: #ff5a6a;
+    --pad: clamp(16px, 4vw, 48px);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #fbfbfa;
+      --surface: #ffffff;
+      --surface-2: #f1f1ef;
+      --border: #e2e2e6;
+      --text: #17171a;
+      --muted: #5c5c66;
+      --accent: #1f5f4b;
+      --warn: #8a5a00;
+      --bad: #a4141f;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: clamp(15px, 0.4vw + 14px, 17px);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: var(--pad) var(--pad) calc(var(--pad) * 2);
+  }
+
+  header { margin-bottom: 1.5rem; }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  h1 .mark { color: var(--accent); }
+
+  .lede { margin: 0.5rem 0 0; color: var(--muted); max-width: 50ch; }
+
+  .pledge {
+    margin: 0.9rem 0 0;
+    padding: 0.75rem 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    font-size: 0.92em;
+    color: var(--muted);
+  }
+
+  .pledge b { color: var(--text); font-weight: 600; }
+
+  .drop {
+    width: 100%;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 1.3rem;
+    background: var(--surface);
+    border: 1.5px dashed var(--border);
+    border-radius: 16px;
+    color: var(--muted);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .drop:hover, .drop:focus-visible, .drop.over {
+    border-color: var(--accent);
+    background: var(--surface-2);
+    outline: none;
+  }
+
+  .drop strong { color: var(--text); font-weight: 600; font-size: 1.05em; }
+  .drop small { font-size: 0.85em; }
+
+  .hint { margin: 0.6rem 0 0; font-size: 0.85em; color: var(--muted); }
+
+  .status {
+    display: none;
+    margin-top: 1.1rem;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+  }
+
+  .status.show { display: block; }
+
+  .result {
+    display: none;
+    margin-top: 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .result.show { display: block; }
+
+  .score-head {
+    padding: 1rem 1.1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .score-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .score-value {
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .score-value.low { color: var(--accent); }
+  .score-value.mid { color: var(--warn); }
+  .score-value.high { color: var(--bad); }
+
+  .score-label { color: var(--muted); font-size: 0.92em; }
+
+  .band { margin: 0.45rem 0 0; font-weight: 600; }
+
+  .file-line { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.88em; }
+
+  .result-body { padding: 1rem 1.1rem 1.1rem; }
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 0.78em;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  ul.rules { margin: 0; padding: 0; list-style: none; }
+
+  ul.rules li {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr auto;
+    gap: 0.55rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.93em;
+  }
+
+  ul.rules li:first-child { border-top: 0; }
+
+  ul.rules .state {
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-top: 0.45em;
+    border-radius: 99px;
+    border: 2px solid var(--border);
+  }
+  ul.rules .state.hit { background: var(--bad); border-color: var(--bad); }
+  ul.rules .state.miss { background: transparent; }
+
+  ul.rules .what b { display: block; font-weight: 600; }
+  ul.rules .what span { color: var(--muted); font-size: 0.92em; }
+
+  ul.rules .points { color: var(--muted); font-variant-numeric: tabular-nums; }
+  ul.rules .points.hit { color: var(--bad); }
+
+  .panel-note {
+    margin: 0.9rem 0 0;
+    font-size: 0.88em;
+    color: var(--muted);
+  }
+
+  footer {
+    margin-top: 1.8rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85em;
+  }
+
+  footer p { margin: 0 0 0.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Origin <span class="mark">Checker</span></h1>
+    <p class="lede">Hand-written rules that read a file's own bytes and list the synthetic signals it carries. The same file always gets the same score.</p>
+    <p class="pledge">Every rule on this page was <b>written by hand</b>. There is no black box, no neural network and no outside call. The only synthetic thing here is <b>the file you choose</b>.</p>
+  </header>
+
+  <button type="button" class="drop" id="drop">
+    <strong>Drop a file here, or click to choose</strong>
+    <small>Pictures, video, or any other file. Nothing is sent anywhere.</small>
+  </button>
+  <input type="file" id="file" hidden>
+
+  <p class="hint">Pictures and video have the most rules. Other files still get the byte and signature checks.</p>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <section class="result" id="result" aria-live="polite">
+    <div class="score-head">
+      <div class="score-row">
+        <span class="score-value" id="scoreValue">0</span>
+        <span class="score-label">rule match score, out of 100</span>
+      </div>
+      <p class="band" id="band"></p>
+      <p class="file-line" id="fileLine"></p>
+    </div>
+    <div class="result-body">
+      <h2>Signal breakdown</h2>
+      <ul class="rules" id="rules"></ul>
+      <p class="panel-note" id="tally"></p>
+      <p class="panel-note">Each line above is one hand-written rule. A hit adds its points. A miss adds nothing. Read the hits, not just the total: one strong signature matters more than many small clues.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built by hand, rule by rule. The engine is a fixed list of checks, so the same bytes always give the same result.</p>
+    <p>The score is a set of clues, not proof. A camera can strip metadata, and a careful export can leave few traces.</p>
+  </footer>
+</main>
+
+<script>
+'use strict';
+
+// Every rule below is a plain function on the file's bytes or on its name.
+// No scores are learned; each weight is a fixed number chosen by hand.
+
+// Only names long enough or odd enough that random bytes will not spell them.
+// Short names such as "Veo" or "Luma" matched plain video bytes in testing.
+const SYNTHETIC_SIGNATURES = [
+  'trainedAlgorithmicMedia', 'ContentCredentials', 'Stable Diffusion',
+  'Midjourney', 'Adobe Firefly', 'ComfyUI', 'NovelAI', 'InvokeAI',
+  'AUTOMATIC1111', 'gpt-image', 'dall-e', 'Ideogram', 'DreamStudio',
+  'NightCafe', 'Craiyon', 'Bing Image Creator', 'Playground AI',
+  'Recraft', 'Leonardo AI', 'Runway ML', 'Firefly'
+];
+
+const WORKFLOW_WORDS = [
+  'negative prompt', 'negative_prompt', 'sampler', 'steps:', 'cfg scale',
+  'denoising', 'seed:', 'karras', 'euler', 'dpm++', 'prompt:'
+];
+
+const CAMERA_MAKES = [
+  'Canon', 'NIKON', 'SONY', 'FUJIFILM', 'OLYMPUS', 'Panasonic', 'Leica',
+  'GoPro', 'Apple', 'samsung', 'Google', 'Motorola', 'OnePlus', 'Xiaomi',
+  'Hasselblad', 'Pentax', 'Sigma'
+];
+
+const EDITORS = [
+  'Adobe Photoshop', 'Lightroom', 'GIMP', 'Capture One', 'darktable',
+  'Snapseed', 'Affinity Photo', 'Pixelmator', 'Paint.NET', 'Pixlr'
+];
+
+const PNG_TEXT = ['tEXt', 'iTXt', 'zTXt'];
+
+const els = {
+  drop: document.getElementById('drop'),
+  file: document.getElementById('file'),
+  status: document.getElementById('status'),
+  result: document.getElementById('result'),
+  scoreValue: document.getElementById('scoreValue'),
+  band: document.getElementById('band'),
+  fileLine: document.getElementById('fileLine'),
+  rules: document.getElementById('rules'),
+  tally: document.getElementById('tally')
+};
+
+function showStatus(text) {
+  els.status.textContent = text;
+  els.status.classList.add('show');
+}
+
+function hideStatus() {
+  els.status.classList.remove('show');
+}
+
+function latin1(bytes) {
+  let out = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) {
+    out += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+  }
+  return out;
+}
+
+function firstMatch(list, text) {
+  const lower = text.toLowerCase();
+  for (const word of list) {
+    if (lower.includes(word.toLowerCase())) return word;
+  }
+  return null;
+}
+
+// The first bytes of a file name its container. This is read, not guessed.
+function containerOf(bytes) {
+  const b = bytes;
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'JPEG picture';
+  if (b.length > 7 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'PNG picture';
+  if (b.length > 5 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return 'GIF picture';
+  if (b.length > 11 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return 'WebP picture';
+  if (b.length > 11 && String.fromCharCode(b[4], b[5], b[6], b[7]) === 'ftyp') return 'MP4 or MOV video';
+  if (b.length > 3 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'WebM video';
+  if (b.length > 3 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'PDF document';
+  return 'other file';
+}
+
+function extensionOf(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(name || '');
+  return m ? m[1].toLowerCase() : '';
+}
+
+function extensionFits(ext, container) {
+  if (!ext) return null;
+  const map = {
+    jpg: 'JPEG picture', jpeg: 'JPEG picture', png: 'PNG picture', gif: 'GIF picture',
+    webp: 'WebP picture', mp4: 'MP4 or MOV video', mov: 'MP4 or MOV video',
+    webm: 'WebM video', pdf: 'PDF document'
+  };
+  const expected = map[ext];
+  if (!expected) return null;
+  return expected === container;
+}
+
+async function inspect(file) {
+  const bytes = new Uint8Array(await file.slice(0, 4 * 1024 * 1024).arrayBuffer());
+  const text = latin1(bytes);
+  const container = containerOf(bytes);
+  const ext = extensionOf(file.name);
+  const rules = [];
+
+  function rule(title, detail, weight, hit) {
+    rules.push({ title, detail, weight, hit });
+  }
+
+  const signature = firstMatch(SYNTHETIC_SIGNATURES, text);
+  rule(
+    'Named synthetic signature',
+    signature
+      ? 'The bytes carry a synthetic tool name: "' + signature + '".'
+      : 'No synthetic tool name appears anywhere in the first 4 MB.',
+    55,
+    !!signature
+  );
+
+  const workflow = firstMatch(WORKFLOW_WORDS, text);
+  rule(
+    'Workbench settings in the bytes',
+    workflow
+      ? 'A settings field such as "' + workflow + '" is stored in the file.'
+      : 'No workbench settings are stored in the file.',
+    35,
+    !!workflow
+  );
+
+  const isPicture = container === 'JPEG picture' || container === 'PNG picture'
+    || container === 'WebP picture' || container === 'GIF picture';
+  const isVideo = container === 'MP4 or MOV video' || container === 'WebM video';
+  const exif = /Exif\0\0/.test(text) || /http:\/\/ns\.adobe\.com\/xap/.test(text);
+  if (isPicture || isVideo) {
+    rule(
+      'No metadata block at all',
+      exif
+        ? 'The file carries an EXIF or XMP block that can be read.'
+        : 'The file carries no EXIF or XMP block.',
+      10,
+      !exif
+    );
+  }
+
+  const make = firstMatch(CAMERA_MAKES, text);
+  rule(
+    'A camera make is recorded',
+    make
+      ? 'The metadata names a camera maker: "' + make + '". This points away from synthetic.'
+      : 'No camera maker is recorded, which is common for exports and screenshots.',
+    -20,
+    !!make
+  );
+
+  const editor = firstMatch(EDITORS, text);
+  rule(
+    'An editor is recorded',
+    editor
+      ? 'An editing tool saved this file: "' + editor + '". That says the file was edited, not how it was made.'
+      : 'No editing tool is recorded.',
+    5,
+    !!editor
+  );
+
+  if (container === 'PNG picture') {
+    const chunk = firstMatch(PNG_TEXT, text);
+    rule(
+      'Text block inside the picture',
+      chunk
+        ? 'The PNG holds a "' + chunk + '" text block, where tools often write notes.'
+        : 'The PNG holds no text block.',
+      5,
+      !!chunk
+    );
+  }
+
+  const fits = extensionFits(ext, container);
+  rule(
+    'Name matches the bytes',
+    fits === null
+      ? 'The file name has no common ending, so this rule does not apply.'
+      : fits
+        ? 'The ending "' + ext + '" matches the real format: ' + container + '.'
+        : 'The ending "' + ext + '" does not match the real format: ' + container + '.',
+    8,
+    fits === false
+  );
+
+  // Two more rules that need the decoded picture, when the browser can open it.
+  if (container === 'JPEG picture' || container === 'PNG picture' || container === 'WebP picture') {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.src = url;
+    const decoded = await img.decode().then(() => true).catch(() => false);
+    if (decoded) {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      const tidy = w >= 512 && h >= 512 && w % 64 === 0 && h % 64 === 0;
+      rule(
+        'Length and height fit a 64 pixel grid',
+        w + '×' + h + (tidy
+          ? ' fits the 64 pixel output grid that many synthetic tools use.'
+          : ' does not fit the usual 64 pixel output grid.'),
+        6,
+        tidy && !make
+      );
+      const square = w === h;
+      rule(
+        'A perfect square',
+        square
+          ? 'The picture is square, a common default for synthetic output.'
+          : 'The picture is not square.',
+        4,
+        square && !make
+      );
+    }
+    URL.revokeObjectURL(url);
+  }
+
+  const hits = rules.filter((r) => r.hit);
+  const raw = rules.reduce((sum, r) => sum + (r.hit ? r.weight : 0), 0);
+  const score = Math.max(0, Math.min(100, Math.round(raw)));
+
+  return {
+    rules,
+    score,
+    hits,
+    container,
+    meta: file.name + ' · ' + (file.type || 'no type') + ' · ' + sizeWords(file.size)
+      + ' · read ' + sizeWords(Math.min(bytes.length, 4 * 1024 * 1024))
+  };
+}
+
+function sizeWords(bytes) {
+  if (bytes < 1024) return bytes + ' bytes';
+  if (bytes < 1048576) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  return (Math.round(bytes / 104857.6) / 10) + ' MB';
+}
+
+function bandFor(score) {
+  if (score <= 20) return ['Very few synthetic signs', 'low'];
+  if (score <= 45) return ['Some synthetic signs', 'mid'];
+  return ['Many synthetic signs', 'high'];
+}
+
+function render(out) {
+  const [words, level] = bandFor(out.score);
+  els.result.classList.add('show');
+  els.scoreValue.textContent = String(out.score);
+  els.scoreValue.className = 'score-value ' + level;
+  els.band.textContent = words;
+  els.fileLine.textContent = out.meta + ' · ' + out.container;
+
+  els.rules.textContent = '';
+  for (const r of out.rules) {
+    const li = document.createElement('li');
+
+    const state = document.createElement('span');
+    state.className = 'state ' + (r.hit ? 'hit' : 'miss');
+    state.setAttribute('aria-hidden', 'true');
+
+    const what = document.createElement('div');
+    what.className = 'what';
+    const title = document.createElement('b');
+    title.textContent = r.title;
+    const detail = document.createElement('span');
+    detail.textContent = r.detail;
+    what.append(title, detail);
+
+    const points = document.createElement('span');
+    points.className = 'points' + (r.hit ? ' hit' : '');
+    points.textContent = (r.hit && r.weight > 0 ? '+' : '') + (r.hit ? r.weight : 0);
+
+    li.append(state, what, points);
+    els.rules.appendChild(li);
+  }
+
+  const hitCount = out.hits.length;
+  els.tally.textContent = hitCount + ' of ' + out.rules.length
+    + ' rules matched. Every weight is a fixed hand-written number.';
+}
+
+async function run(file) {
+  if (!file) return;
+  els.result.classList.remove('show');
+  showStatus('Reading the file…');
+  try {
+    const out = await inspect(file);
+    hideStatus();
+    render(out);
+  } catch (err) {
+    showStatus('The file could not be read: ' + (err && err.message ? err.message : 'unknown reason') + '.');
+  }
+}
+
+els.drop.addEventListener('click', () => els.file.click());
+els.file.addEventListener('change', () => run(els.file.files[0]));
+els.drop.addEventListener('dragover', (e) => { e.preventDefault(); els.drop.classList.add('over'); });
+els.drop.addEventListener('dragleave', () => els.drop.classList.remove('over'));
+els.drop.addEventListener('drop', (e) => {
+  e.preventDefault();
+  els.drop.classList.remove('over');
+  run(e.dataTransfer.files[0]);
+});
+</script>
+</body>
+</html>
