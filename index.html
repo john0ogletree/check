@@ -645,6 +645,13 @@ els.linkBtn.addEventListener('click', () => {
   if (link) runLink(link);
 });
 els.url.addEventListener('keydown', (e) => { if (e.key === 'Enter') els.linkBtn.click(); });
+
+// The page keeps itself, so it opens with no network. The rules need none.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 els.drop.addEventListener('dragover', (e) => { e.preventDefault(); els.drop.classList.add('over'); });
 els.drop.addEventListener('dragleave', () => els.drop.classList.remove('over'));
 els.drop.addEventListener('drop', (e) => {

@@ -4,7 +4,7 @@ A page at [check.jao.life](https://check.jao.life). Drop a file. It reads the fi
 
 ## What this is
 
-One file: `index.html`. There is no library, no build step, no `package.json`, and no outside request of any kind. The page makes no network call, so it also works offline.
+Two files: `index.html` and `sw.js`. There is no library, no build step and no `package.json`. The page makes no outside request of its own. The small cache file keeps the page in the browser, so it opens with no network, and a dropped file is checked with no network. A picture link is the one part that needs a network.
 
 Every check is a plain hand-written rule. The rules read the first 4 MB of the file, plus the picture's length and height when the browser can open it. The same bytes always give the same score. There is no black box and nothing learned.
 
@@ -35,4 +35,4 @@ The score is a set of clues, not proof. A camera can strip metadata, and a caref
 
 ## Files
 
-`index.html` and `CNAME`.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v2`; change that name when the page changes in a way the old copy must not keep.
