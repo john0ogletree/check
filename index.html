@@ -423,6 +423,92 @@ function u32(b, p, little) {
     : ((b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3]) >>> 0;
 }
 
+// A HEIC or AVIF file lists each item and its byte range in a table inside
+// the meta box. An Exif item can sit anywhere in the file, so this table is
+// the only sure way to find it. It returns the start of the item.
+function heifExifItem(b, text) {
+  const meta = text.indexOf('meta');
+  if (meta < 4) return -1;
+  const start = meta - 4;
+  const size = u32(b, start, false);
+  if (size < 16 || start + size > b.length) return -1;
+  const end = start + size;
+  const types = {};
+  const spots = {};
+  let idat = -1;
+
+  function readN(n, at) {
+    let v = 0;
+    for (let k = 0; k < n; k++) v = v * 256 + b[at + k];
+    return v;
+  }
+
+  for (let p = meta + 8; p + 8 <= end;) {
+    const boxSize = u32(b, p, false);
+    if (boxSize < 8 || p + boxSize > end) break;
+    const type = text.slice(p + 4, p + 8);
+    if (type === 'idat') idat = p + 8;
+
+    if (type === 'iinf') {
+      let q = p + 12;
+      let count;
+      if (b[p + 8] > 0) { count = u32(b, q, false); q += 4; }
+      else { count = u16(b, q, false); q += 2; }
+      for (let i = 0; i < count && q + 8 <= p + boxSize; i++) {
+        const entrySize = u32(b, q, false);
+        if (entrySize < 8 || q + entrySize > p + boxSize) break;
+        const v = b[q + 8];
+        if (v >= 2) {
+          const id = v === 2 ? u16(b, q + 12, false) : u32(b, q + 12, false);
+          const nameAt = v === 2 ? q + 16 : q + 18;
+          types[id] = text.slice(nameAt, nameAt + 4);
+        }
+        q += entrySize;
+      }
+    }
+
+    if (type === 'iloc') {
+      const v = b[p + 8];
+      let q = p + 12;
+      const offsetSize = b[q] >> 4;
+      const lengthSize = b[q] & 15;
+      q += 1;
+      const baseSize = b[q] >> 4;
+      const indexSize = v >= 1 ? (b[q] & 15) : 0;
+      q += 1;
+      let count;
+      if (v >= 2) { count = u32(b, q, false); q += 4; }
+      else { count = u16(b, q, false); q += 2; }
+      for (let i = 0; i < count && q + 4 <= p + boxSize; i++) {
+        const id = v >= 2 ? u32(b, q, false) : u16(b, q, false);
+        q += v >= 2 ? 4 : 2;
+        let method = 0;
+        if (v >= 1) { method = u16(b, q, false) & 15; q += 2; }
+        q += 2;
+        const base = readN(baseSize, q);
+        q += baseSize;
+        const extents = u16(b, q, false);
+        q += 2;
+        if (extents < 1) continue;
+        if (indexSize) q += indexSize;
+        const offset = readN(offsetSize, q);
+        q += offsetSize + lengthSize;
+        spots[id] = { method, offset: base + offset };
+      }
+    }
+
+    p += boxSize;
+  }
+
+  for (const id in types) {
+    if (types[id] !== 'Exif' || !(id in spots)) continue;
+    const spot = spots[id];
+    const at = spot.method === 1 && idat >= 0 ? idat + spot.offset : spot.offset;
+    if (at > 0 && at < b.length) return at;
+  }
+  return -1;
+}
+
 // Read the camera fields from the EXIF block itself: make (0x010F), camera
 // name (0x0110) and software (0x0131). Only these fields count, so a brand
 // word inside a picture's pixels can never match.
@@ -476,6 +562,15 @@ function exifFields(bytes, text) {
     for (let at = text.indexOf('Exif'), tries = 0; at >= 0 && tries < 32; at = text.indexOf('Exif', at + 1), tries++) {
       const off = u32(b, at + 4, false);
       if (useBlock(at + 6) || useBlock(at + 8) || (off < 4096 && useBlock(at + 8 + off))) break;
+    }
+  }
+  // Some AVIF and HEIC files keep the block in an item that the table names.
+  // The string above is only the item name in that case, so the table decides.
+  if (!inSegment) {
+    const item = heifExifItem(b, text);
+    if (item >= 0) {
+      const off = u32(b, item, false);
+      inSegment = useBlock(item + 4 + off) || useBlock(item + 4) || useBlock(item + 6);
     }
   }
 
