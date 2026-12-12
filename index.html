@@ -761,7 +761,10 @@ async function inspect(file) {
   if (file.size > WINDOW) {
     const from = Math.max(WINDOW, file.size - WINDOW);
     const tail = new Uint8Array(await file.slice(from, file.size).arrayBuffer());
-    text += latin1(tail);
+    // Join the two windows with a character no byte can become, so a name
+    // cannot be made out of the end of one window and the start of the other.
+    // "Midjour" at the end plus "ney" at the start scored 55 before this.
+    text += '\uFFFF' + latin1(tail);
     readBytes += tail.length;
   }
   const container = containerOf(bytes);
