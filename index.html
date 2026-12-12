@@ -338,16 +338,19 @@
 // Only names long enough or odd enough that random bytes will not spell them.
 // Short names such as "Veo" or "Luma" matched plain video bytes in testing.
 const SYNTHETIC_SIGNATURES = [
-  'trainedAlgorithmicMedia', 'ContentCredentials', 'Stable Diffusion',
+  'trainedAlgorithmicMedia', 'Stable Diffusion',
   'Midjourney', 'Adobe Firefly', 'ComfyUI', 'NovelAI', 'InvokeAI',
   'AUTOMATIC1111', 'gpt-image', 'dall-e', 'Ideogram', 'DreamStudio',
   'NightCafe', 'Craiyon', 'Bing Image Creator', 'Recraft', 'Runway ML',
   'Firefly'
 ];
 
+// Each field needs its own wording. A bare word such as "sampler" also
+// hides inside "audioSampleRate", so only the field names count.
 const WORKFLOW_WORDS = [
-  'negative prompt', 'negative_prompt', 'sampler', 'steps:', 'cfg scale',
-  'denoising', 'seed:', 'karras', 'euler', 'dpm++', 'prompt:'
+  'negative prompt', 'negative_prompt', 'sampler_name', 'sampler: ', '"sampler"',
+  'steps:', 'cfg scale', 'cfg_scale', 'denoising strength', 'denoising_strength',
+  'seed:', 'karras', 'euler a', 'dpm++', 'prompt:'
 ];
 
 const CAMERA_MAKES = [
@@ -502,9 +505,19 @@ function extensionFits(ext, container) {
   return expected === container;
 }
 
+// A credential can sit at the start of a file or at its end. Read both.
+const WINDOW = 4 * 1024 * 1024;
+
 async function inspect(file) {
-  const bytes = new Uint8Array(await file.slice(0, 4 * 1024 * 1024).arrayBuffer());
-  const text = latin1(bytes);
+  const bytes = new Uint8Array(await file.slice(0, WINDOW).arrayBuffer());
+  let text = latin1(bytes);
+  let readBytes = bytes.length;
+  if (file.size > WINDOW) {
+    const from = Math.max(WINDOW, file.size - WINDOW);
+    const tail = new Uint8Array(await file.slice(from, file.size).arrayBuffer());
+    text += latin1(tail);
+    readBytes += tail.length;
+  }
   const container = containerOf(bytes);
   const ext = extensionOf(file.name);
   const rules = [];
@@ -518,7 +531,7 @@ async function inspect(file) {
     'Named synthetic signature',
     signature
       ? 'The bytes carry a synthetic tool name: "' + signature + '".'
-      : 'No synthetic tool name appears anywhere in the first 4 MB.',
+      : 'No synthetic tool name appears in the part of the file that was read.',
     55,
     !!signature
   );
@@ -555,7 +568,7 @@ async function inspect(file) {
       'A standard video encoder is recorded',
       encoder
         ? 'The file names a common encoder: "' + encoder + '". This points to a normal capture and export path.'
-        : 'No common encoder name is stored in the first 4 MB.',
+        : 'No common encoder name is stored in the part of the file that was read.',
       -10,
       !!encoder
     );
@@ -684,7 +697,7 @@ async function inspect(file) {
     isPicture,
     container,
     meta: file.name + ' · ' + (file.type || 'no type') + ' · ' + sizeWords(file.size)
-      + ' · read ' + sizeWords(Math.min(bytes.length, 4 * 1024 * 1024))
+      + ' · read ' + sizeWords(readBytes) + (file.size > WINDOW ? ' (start and end)' : '')
   };
 }
 

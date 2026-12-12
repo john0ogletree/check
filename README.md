@@ -10,7 +10,7 @@ A hidden mark written by a maker can only be read by that maker's checker. This 
 
 Two files: `index.html` and `sw.js`. There is no library, no build step and no `package.json`. The page makes no outside request of its own. The small cache file keeps the page in the browser, so it opens with no network, and a dropped file is checked with no network. A picture link is the one part that needs a network.
 
-Every check is a plain hand-written rule. The rules read the first 4 MB of the file, plus the picture's length and height when the browser can open it. The same bytes always give the same score. There is no black box and nothing learned.
+Every check is a plain hand-written rule. The rules read the first 4 MB of the file and the last 4 MB, plus the picture's length and height when the browser can open it. Two windows are needed because a credential can sit at either end: a video keeps its manifest near the front, or inside a part that lands at the back. The same bytes always give the same score. There is no black box and nothing learned.
 
 ## The rules
 
@@ -41,7 +41,7 @@ The score is a set of clues, not proof. A camera can strip metadata, and a caref
 
 ## Content credentials
 
-A content credential (the C2PA standard) is a signed statement a file carries about its own origin: which tool made it, which actions ran, and who signed. The page looks for the credential parts (`c2pa.claim`, `c2pa.signature`, `c2pa.actions` and others) in the bytes and names the parts it finds.
+A content credential (the C2PA standard) is a signed statement a file carries about its own origin: which tool made it, which actions ran, and who signed. The page looks for the credential parts (`c2pa.claim`, `c2pa.signature`, `c2pa.actions` and others) in the bytes and names the parts it finds. It reads the start and the end of the file, so a video with a large body still gets its credential read.
 
 The signature is **not** checked here. The page reports a claim, not proof. Full trust needs the signer's certificate and a verifier.
 
@@ -61,4 +61,4 @@ OM1|<name>|<YYYYMMDD>|<check>
 
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v5`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v6`; change that name when the page changes in a way the old copy must not keep.
