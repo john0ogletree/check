@@ -640,11 +640,35 @@ function readCredential(text) {
 }
 
 // Video files carry no EXIF. Their maker leaves an encoder name instead.
+// A short name needs the rest of its real string, or it hides inside video
+// data: the three letters "vlc" turned up once in a GoPro clip and once in an
+// iPhone clip. So Lavf needs the version number that follows it, GPAC needs a
+// space or a number, and x264 and x265 need a space, a dash or a bracket. The
+// names "avc1", "hvc1" and "mpeg4" say which codec is inside, not which
+// encoder made the file, so they are not on the list.
 const ENCODERS = [
-  'Lavf', 'HandBrake', 'x264', 'x265', 'libvpx', 'ffmpeg', 'VideoToolbox',
-  'Adobe Premiere', 'Final Cut', 'DaVinci Resolve', 'CapCut', 'QuickTime',
-  'GPAC', 'VLC', 'mpeg4', 'avc1', 'hvc1'
+  ['HandBrake', /handbrake/],
+  ['x264', /x264[\s-]/],
+  ['x265', /x265[\s(]/],
+  ['libvpx', /libvpx/],
+  ['ffmpeg', /ffmpeg/],
+  ['VideoToolbox', /videotoolbox/],
+  ['Adobe Premiere', /adobe premiere/],
+  ['Final Cut', /final cut/],
+  ['DaVinci Resolve', /davinci resolve/],
+  ['CapCut', /capcut/],
+  ['QuickTime', /quicktime/],
+  ['GPAC', /gpac[\s\d]/],
+  ['Lavf', /lavf\d/]
 ];
+
+function findEncoder(text) {
+  const lower = text.toLowerCase();
+  for (const pair of ENCODERS) {
+    if (pair[1].test(lower)) return pair[0];
+  }
+  return null;
+}
 
 const els = {
   drop: document.getElementById('drop'),
@@ -788,7 +812,7 @@ async function inspect(file) {
   }
 
   if (isVideo) {
-    const encoder = firstMatch(ENCODERS, text);
+    const encoder = findEncoder(text);
     rule(
       'A standard video encoder is recorded',
       encoder

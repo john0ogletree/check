@@ -40,6 +40,8 @@ A short name list is used in one case only: a maker that writes no make and no c
 
 The two camera rules read still pictures only. A video can list an Exif item, and a camera block is easy to copy into one, so a video keeps these rules at zero. The encoder rule speaks for a video instead.
 
+A short encoder name needs the rest of its real string, because compressed video data can hold any three letters: "vlc" turned up once inside a GoPro clip and once inside an iPhone clip. So "Lavf" counts only with the version number after it, "GPAC" only with a space or a number, and "x264" and "x265" only with a space, a dash or a bracket. The names "avc1", "hvc1" and "mpeg4" say which codec is inside, not which encoder made the file, so they are not on the list.
+
 The editor rule also carries no points: nearly every edited photo has GIMP or Photoshop in it, and editing is not a synthetic sign. The rule still shows, so you can see that the file was edited.
 
 - 0 to 20: very few synthetic signs.
@@ -72,4 +74,4 @@ OM1|<name>|<YYYYMMDD>|<check>
 
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v15`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v16`; change that name when the page changes in a way the old copy must not keep.
