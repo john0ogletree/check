@@ -14,16 +14,16 @@
 <link rel="stylesheet" href="https://css.jao.life/global.css">
 <script src="https://data.jao.life/site.js" defer></script>
 </head>
-<body class="page-check m-0 min-h-1 bg-bg text-text font-sans text-23 leading-7 font-smooth-1 pb-1">
+<body class="page-check m-0 min-h-1 bg-bg text-text font-sans text-23 leading-7 font-smooth-1 wrap-1 maxw300-text-23 pb-1">
 <main class="max-w-4 m-3 p-14">
   <header class="mb-6">
-    <h1 class="m-0 text-24 tracking-1 leading-6">Origin <span class="mark text-accent">Checker</span></h1>
+    <h1 class="m-0 text-24 maxw300-text-24 tracking-1 leading-6">Origin <span class="mark text-accent">Checker</span></h1>
     <p class="lede m-4 text-muted max-w-5">Hand-written rules that read a file's own bytes and list the synthetic signals it carries. The same file always gets the same score.</p>
     <p class="lede m-4 text-muted max-w-5">Some checkers read a mark that only their own partners can write. This page reads what any file says about itself, and it can add an open mark. That mark is self-declared: anyone can write it and anyone can copy it, so it is a label, not proof.</p>
-    <p class="pledge m-5 p-15 bg-surface border-1 border-l-1 rounded-2 text-25 text-muted">Every rule on this page was <b class="text-text font-semibold">written by hand</b>. There is no black box, no neural network and no outside service checks the file. The banner and tip dialog come from my own sites and do not check the file. The only synthetic thing here is <b class="text-text font-semibold">the file you choose</b>.</p>
+    <p class="pledge m-5 p-15 maxw300-p-15 bg-surface border-1 border-l-1 rounded-2 text-25 text-muted">Every rule on this page was <b class="text-text font-semibold">written by hand</b>. There is no black box, no neural network and no outside service checks the file. The banner and tip dialog come from my own sites and do not check the file. The only synthetic thing here is <b class="text-text font-semibold">the file you choose</b>.</p>
   </header>
 
-  <button type="button" class="drop w-full min-h-5 flex flex-col items-center justify-center gap-11 p-16 bg-surface border-5 rounded-4 text-muted font-inherit text-center cursor-pointer transition-4 hover-border-accent hover-bg-surface-2 hover-outline-none focus-visible-border-accent focus-visible-bg-surface-2 focus-visible-outline-none" id="drop">
+  <button type="button" class="drop w-full min-h-5 maxw300-min-h-5 flex flex-col items-center justify-center gap-11 p-16 bg-surface border-5 rounded-4 text-muted font-inherit text-center cursor-pointer transition-4 hover-border-accent hover-bg-surface-2 hover-outline-none focus-visible-border-accent focus-visible-bg-surface-2 focus-visible-outline-none" id="drop">
     <strong class="text-text font-semibold text-26">Drop a file here, or click to choose</strong>
     <small class="text-27">Pictures, video, or any other file. Nothing is sent anywhere.</small>
   </button>
@@ -31,7 +31,7 @@
 
   <p class="hint m-6 text-27 text-muted">Pictures and video have the most rules. Other files still get the byte and signature checks.</p>
 
-  <div class="row flex gap-12 mt-2">
+  <div class="row flex flex-col gap-12 mt-2 minw600-flex-row">
     <input type="url" id="url" inputmode="url" placeholder="https://…/picture.jpg" aria-label="Picture link" class="flex-1 min-w-0 p-17 bg-surface border-1 rounded-2 text-text font-inherit focus-outline-3 focus-outline-offset-2">
     <button type="button" id="linkBtn" class="p-18 bg-accent border-6 rounded-2 text-hex-06221a font-inherit font-semibold cursor-pointer light-text-hex-ffffff focus-visible-outline-4 focus-visible-outline-offset-1 disabled-opacity-50 disabled-cursor-default">Check link</button>
   </div>
@@ -40,7 +40,7 @@
   <div class="status hidden mt-3 p-19 bg-surface border-1 rounded-5 text-muted" id="status" role="status" aria-live="polite"></div>
 
   <section class="result hidden mt-4 border-1 rounded-4 bg-surface overflow-hidden" id="result" aria-live="polite">
-    <div class="score-head p-20 border-b-1">
+    <div class="score-head p-20 maxw300-p-20 border-b-1">
       <div class="score-row flex items-baseline gap-13 flex-wrap">
         <span class="score-value text-28 font-semibold leading-8 tracking-1" id="scoreValue">0</span>
         <span class="score-label text-muted text-25">rule match score, out of 100</span>
@@ -48,7 +48,7 @@
       <p class="band m-7 font-semibold" id="band"></p>
       <p class="file-line m-8 text-muted text-29" id="fileLine"></p>
     </div>
-    <div class="result-body p-21">
+    <div class="result-body p-21 maxw300-p-21">
       <h2 class="m-9 text-30 tracking-2 uppercase text-muted">Signal breakdown</h2>
       <ul class="rules m-0 p-0 list-none" id="rules"></ul>
       <p class="panel-note m-5 text-29 text-muted" id="credLine"></p>
@@ -58,7 +58,7 @@
       <div class="maker hidden mt-3 pt-2 border-t-1" id="maker">
         <h2 class="m-9 text-30 tracking-2 uppercase text-muted mb-7">Mark this picture</h2>
         <p class="m-10 text-32 text-muted">A self-declared label, hidden in the lowest bit of the first pixels. It says what you typed, and nothing more. Anyone can write the same mark into any picture, so it does not prove who made this one. It stays in a PNG copy and breaks with a lossy re-save.</p>
-        <div class="row flex gap-12 mt-2 mt-6">
+        <div class="row flex flex-col gap-12 mt-2 mt-6 minw600-flex-row">
           <input type="text" id="markName" maxlength="24" placeholder="Your name or studio" aria-label="Name to put in the mark" class="flex-1 min-w-0 p-17 bg-surface border-1 rounded-2 text-text font-inherit focus-outline-3 focus-outline-offset-2">
           <button type="button" id="markGo" class="p-18 bg-accent border-6 rounded-2 text-hex-06221a font-inherit font-semibold cursor-pointer light-text-hex-ffffff focus-visible-outline-4 focus-visible-outline-offset-1 disabled-opacity-50 disabled-cursor-default">Download a marked copy</button>
         </div>
@@ -769,14 +769,14 @@ function render(out) {
   els.rules.textContent = '';
   for (const r of out.rules) {
     const li = document.createElement('li');
-    li.className = 'grid grid-cols-5 gap-14 p-23 border-t-1 text-31 first-border-t-0';
+    li.className = 'grid grid-cols-5 gap-14 maxw300-gap-14 p-23 border-t-1 text-31 first-border-t-0';
 
     const state = document.createElement('span');
     state.className = 'state w-9 h-8 mt-5 rounded-6 border-7 ' + (r.hit ? 'state-hit' : 'state-miss');
     state.setAttribute('aria-hidden', 'true');
 
     const what = document.createElement('div');
-    what.className = 'what';
+    what.className = 'what min-w-0 wrap-1';
     const title = document.createElement('b');
     title.className = 'block font-semibold';
     title.textContent = r.title;

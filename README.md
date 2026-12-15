@@ -72,6 +72,10 @@ OM1|<name>|<YYYYMMDD>|<check>
 - Anyone can read it with the same rules. No key, no account and no shared secret.
 - Because it needs no secret, anyone can write this exact mark into any picture, and anyone can copy it from one picture to another. It says what a maker typed, nothing more. It is not proof of who made the picture, and the score gives it **no points**, so a mark can never make a file look more real or less real.
 
+## Screen sizes
+
+The page reads from a 200 px watch to a wide TV. The file link row and mark row stack below 600 px. Below 300 px the heading, text and padding shrink, and the result list tightens its gaps so the rule text keeps room.
+
 ## Files
 
 `index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v20`; change that name when the page changes in a way the old copy must not keep.

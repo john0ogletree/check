@@ -4,6 +4,12 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-15
 
+### 16:58 UTC
+
+- Stack the file link row and the mark row below 600 px, and shrink the heading, text, padding and result gaps below 300 px.
+- Keep long file lines and rule text inside the result panel.
+- Add a README screen sizes note.
+
 ### 10:08 UTC
 
 - Load the footer link from the shared data file at data.jao.life.
