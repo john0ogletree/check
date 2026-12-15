@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-15
 
+### 18:38 UTC
+
+- Load the renamed shared stylesheet, `kernel.css`, and bump the page cache to v21.
+
 ### 16:58 UTC
 
 - Stack the file link row and the mark row below 600 px, and shrink the heading, text, padding and result gaps below 300 px.
