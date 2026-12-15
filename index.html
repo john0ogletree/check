@@ -7,6 +7,8 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src https://css.jao.life; img-src data: blob:; script-src 'self' 'unsafe-inline'; worker-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111111'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='15' font-weight='600' fill='%237fd0b0' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://css.jao.life/global.css">
 </head>
@@ -873,11 +875,13 @@ async function runLink(link) {
   els.linkBtn.disabled = true;
   showStatus('Fetching the picture…');
   try {
-    const res = await fetch(link);
+    const url = new URL(link);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('the link must start with http:// or https://');
+    const res = await fetch(url.href, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
     if (!res.ok) throw new Error('the link answered ' + res.status);
     const blob = await res.blob();
     if (!blob.type.startsWith('image/')) throw new Error('that link is not a picture file');
-    const name = link.split('/').pop().split('?')[0] || 'picture';
+    const name = url.pathname.split('/').pop() || 'picture';
     els.url.value = '';
     await run(new File([blob], name, { type: blob.type }));
   } catch (err) {

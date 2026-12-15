@@ -8,7 +8,7 @@ A hidden mark written by a maker can only be read by that maker's checker. This 
 
 ## What this is
 
-Two files: `index.html` and `sw.js`. Its styles come from the shared stylesheet at `css.jao.life`. There is no library, no build step and no `package.json`. The small cache file keeps the page and that stylesheet in the browser, so it opens with no network, and a dropped file is checked with no network. A picture link is the one other part that needs a network.
+Two files: `index.html` and `sw.js`. Its styles come from the shared stylesheet at `css.jao.life`. There is no library, no build step and no `package.json`. The small cache file keeps the page and that stylesheet in the browser, so it opens with no network, and a dropped file is checked with no network. A picture link is the one other part that needs a network. The page sets no cookies, has a content security policy and sends no referrer.
 
 Every check is a plain hand-written rule. The rules read the first 4 MB of the file and the last 4 MB, plus the picture's length and height when the browser can open it. Two windows are needed because a credential can sit at either end: a video keeps its manifest near the front, or inside a part that lands at the back. The two windows are searched one at a time, so a name cannot be made out of the end of one window and the start of the other. The same bytes always give the same score. There is no black box and nothing learned.
 

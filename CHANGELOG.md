@@ -4,6 +4,11 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-15
 
+### 09:10–09:20 UTC
+
+- Add a content security policy and a no-referrer policy, and describe them in the README.
+- Fetch picture links with no cookies, no referrer and no stored copy, and take the file name from the parsed URL.
+
 ### 05:26 UTC
 
 - Use utility classes in the check page.
