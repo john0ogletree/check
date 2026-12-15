@@ -2,7 +2,7 @@
 // The rules need no network; only a picture link does.
 
 const CACHE = 'origin-checker-v18';
-const CSS = 'https://css.jao.life/global.css?v=1';
+const CSS = 'https://css.jao.life/global.css';
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
