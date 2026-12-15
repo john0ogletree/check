@@ -4,6 +4,12 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-15
 
+### 09:28–09:36 UTC
+
+- Add the tip card, the tip dialog and the EAS banner.
+- Allow the banner and tip scripts and inline dialog styles in the content security policy.
+- Clear the banner hide choice on each visit in the service worker and describe the banner and tip in the README.
+
 ### 09:10–09:20 UTC
 
 - Add a content security policy and a no-referrer policy, and describe them in the README.

@@ -49,9 +49,30 @@ self.addEventListener('fetch', (event) => {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
         }
-        return response;
+        return withBannerReset(response);
       })
       .catch(() => caches.match(request, { ignoreSearch: true })
-        .then((hit) => hit || (request.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
+        .then((hit) => hit || (request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))
+        .then((response) => withBannerReset(response)))
   );
 });
+
+// The close button saves a choice that hides the strip on later visits. Put a
+// small reset in the page before its own scripts run, so the strip shows again.
+const RESET = '<script>try{localStorage.removeItem("jao-eas-hidden")}catch(e){}</script>';
+
+async function withBannerReset(response) {
+  if (!response) return Response.error();
+  const type = response.headers.get('content-type') || '';
+  if (type.indexOf('html') === -1) return response;
+  let html = await response.text();
+  const head = html.indexOf('<head');
+  const end = head === -1 ? -1 : html.indexOf('>', head);
+  if (end !== -1) html = html.slice(0, end + 1) + RESET + html.slice(end + 1);
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  headers.delete('content-encoding');
+  headers.delete('etag');
+  headers.set('content-type', 'text/html; charset=utf-8');
+  return new Response(html, { status: response.status, statusText: response.statusText, headers });
+}
