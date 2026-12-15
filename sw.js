@@ -33,10 +33,15 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
-  // The network first, so a new version arrives when there is a link.
-  // The cache second, so the page still opens with no link at all.
+  // The network first, so a new page or stylesheet arrives when there is a link.
+  // The cache second, so the page still opens with no link at all. The shared
+  // stylesheet is asked for with 'no-cache', so a changed file shows on the
+  // next visit.
+  const network = request.url === CSS
+    ? fetch(request, { cache: 'no-cache' })
+    : fetch(request);
   event.respondWith(
-    fetch(request)
+    network
       .then((response) => {
         const own = new URL(request.url).origin === self.location.origin;
         const shared = request.url === CSS;
