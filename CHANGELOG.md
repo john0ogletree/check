@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-15
 
+### 09:44–10:05 UTC
+
+- Link to the privacy policy at privacy.jao.life in the footer.
+
 ### 09:37–09:40 UTC
 
 - Say that no outside service checks the file, and that the banner and tip dialog do not check it.
