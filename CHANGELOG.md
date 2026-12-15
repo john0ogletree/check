@@ -1,16 +1,34 @@
 # Changelog
 
-Notable changes to check.jao.life. Dates are newest first.
+Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-15
 
-- Load the shared stylesheet, remove its version parameter, and ask the network for it on each visit.
+### 05:26 UTC
+
 - Use utility classes in the check page.
 
+### 04:34–04:46 UTC
+
+- Load the shared stylesheet and remove its version parameter.
+- Ask the network for the shared stylesheet on each visit.
+
 ## 2026-12-12
+
+### 09:00–10:04 UTC
+
+- Read EXIF from HEIC, WebP and PNG files, and name HEIC a picture.
+- Find the Exif item through the file's own item table.
+- Keep the camera rules to still pictures, read short encoder names only with their real string, and join the two read windows.
+
+### 04:32–05:36 UTC
+
+- Read content credentials and add the open Origin Mark.
+- Make the Origin Mark self-declared and give it no points.
+- Refine the credential, editor and camera size rules, read camera fields from the EXIF block, and add missing camera makers and names.
+
+### 04:00–04:11 UTC
 
 - Add Origin Checker with hand-written rules for synthetic signals.
 - Add picture link checks and video rules.
 - Keep the page in the browser so it opens with no network.
-- Read content credentials and add the open Origin Mark.
-- Read EXIF from HEIC, WebP and PNG files, and improve camera, encoder and container rules.
