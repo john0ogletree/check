@@ -8,7 +8,7 @@ A hidden mark written by a maker can only be read by that maker's checker. This 
 
 ## What this is
 
-Two page files: `index.html` and `sw.js`. Its styles come from the shared stylesheet at `css.jao.life`. There is no library, no build step and no `package.json`. It also loads the shared data script at `data.jao.life`, which fills the footer link, the common banner from `banner.jao.life`, and its tip dialog from `tip.jao.life` only on a tap. The small service worker keeps the page, that stylesheet and the shared data files in the browser, so it opens with no network, and a dropped file is checked with no network. It also clears the banner's saved hide choice, so the strip shows again on each visit. A picture link, the banner and the tip dialog need a network. The page sets no cookies, has a content security policy and sends no referrer. The footer links to `privacy.jao.life`, from the shared data file. The `privacy/` folder is a git submodule for the privacy policy repo. A workflow in the privacy repo moves that pointer when the privacy repo changes. The workflow here in `.github/workflows/update-peer-submodules.yml` moves this repo's pointer in the privacy repo when this repo changes.
+Two page files: `index.html` and `sw.js`. Its styles come from the shared stylesheet at `css.jao.life`. There is no library, no build step and no `package.json`. It also loads the shared data script at `data.jao.life`, which fills the footer link, the common banner from `banner.jao.life`, and its tip dialog from `tip.jao.life` only on a tap. The small service worker keeps the page, that stylesheet and the shared data files in the browser, so it opens with no network, and a dropped file is checked with no network. It also clears the banner's saved hide choice, so the strip shows again on each visit. A picture link, the banner and the tip dialog need a network. The page sets no cookies, has a content security policy and sends no referrer. The footer links to `privacy.jao.life`, from the shared data file. The share card is in the `media` repo, served at `media.jao.life`, at `check/og.png`. The `privacy/` folder is a git submodule for the privacy policy repo. A workflow in the privacy repo moves that pointer when the privacy repo changes. The workflow here in `.github/workflows/update-peer-submodules.yml` moves this repo's pointer in the privacy repo when this repo changes.
 
 Every check is a plain hand-written rule. The rules read the first 4 MB of the file and the last 4 MB, plus the picture's length and height when the browser can open it. Two windows are needed because a credential can sit at either end: a video keeps its manifest near the front, or inside a part that lands at the back. The two windows are searched one at a time, so a name cannot be made out of the end of one window and the start of the other. The same bytes always give the same score. There is no black box and nothing learned.
 
@@ -76,6 +76,12 @@ OM1|<name>|<YYYYMMDD>|<check>
 
 The page reads from a 200 px watch to a wide TV. The file link row and mark row stack below 600 px. Below 300 px the heading, text and padding shrink, and the result list tightens its gaps so the rule text keeps room.
 
+## Share card
+
+<img src="https://media.jao.life/check/og.png" width="520" alt="The share card for the page">
+
+This is `check/og.png` in the `media` repo, 1200 × 630. It is the image that other sites show when a link to check.jao.life is shared.
+
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v20`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v22`; change that name when the page changes in a way the old copy must not keep.

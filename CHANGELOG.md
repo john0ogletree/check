@@ -4,6 +4,13 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-16
 
+### 19:00 UTC
+
+- Show a share card from `media.jao.life/check/og.png` when the page is shared.
+- Add the canonical link and the Open Graph and Twitter card tags.
+- Add the share card to the README.
+- Bump the page cache to v22.
+
 ### 00:32 UTC
 
 - Add a workflow that moves this repo's pointer in `privacy` when `main` changes, and note it in the README.
