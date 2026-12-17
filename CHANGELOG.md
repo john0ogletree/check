@@ -4,6 +4,12 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-17
 
+### 19:15 UTC
+
+- Remove the data repo and its shared script. Restore the local Privacy policy footer link and keep the two score notes above it.
+- Remove data.jao.life from the content security policy and stop caching the shared data files.
+- Bump the page cache to v24.
+
 ### 18:32 UTC
 
 - Add the global footer from data.jao.life and remove the local footer.

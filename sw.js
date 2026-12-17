@@ -1,11 +1,8 @@
 // Keeps the page itself so it opens with no network.
 // The rules need no network; only a picture link does.
 
-const CACHE = 'origin-checker-v23';
+const CACHE = 'origin-checker-v24';
 const CSS = 'https://css.jao.life/kernel.css';
-const DATA_SCRIPT = 'https://data.jao.life/site.js';
-const DATA_JSON = 'https://data.jao.life/site.json';
-const SHARED = [DATA_SCRIPT, DATA_JSON];
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
@@ -17,16 +14,6 @@ self.addEventListener('install', (event) => {
     try {
       const style = await fetch(CSS, { mode: 'no-cors', cache: 'no-cache' });
       if (style.ok || style.type === 'opaque') await cache.put(CSS, style);
-    } catch (error) {}
-    // Keep the shared data script and data file too, so the shared text
-    // still shows with no network. A failure here does not stop the page cache.
-    try {
-      const script = await fetch(DATA_SCRIPT, { mode: 'no-cors', cache: 'no-cache' });
-      if (script.ok || script.type === 'opaque') await cache.put(DATA_SCRIPT, script);
-    } catch (error) {}
-    try {
-      const data = await fetch(DATA_JSON, { cache: 'no-cache' });
-      if (data.ok) await cache.put(DATA_JSON, data);
     } catch (error) {}
     await self.skipWaiting();
   })());
@@ -46,11 +33,11 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
 
-  // The network first, so a new page, stylesheet or shared data file arrives
-  // when there is a link. The cache second, so the page still opens with no
-  // link at all. Shared files are asked for with 'no-cache', so a changed file
-  // shows on the next visit.
-  const shared = request.url === CSS || SHARED.includes(request.url);
+  // The network first, so a new page or stylesheet arrives when there is a
+  // link. The cache second, so the page still opens with no link at all. The
+  // shared stylesheet is asked for with 'no-cache', so a changed file shows on
+  // the next visit.
+  const shared = request.url === CSS;
   const network = shared
     ? fetch(request, { cache: 'no-cache' })
     : fetch(request);
@@ -65,7 +52,6 @@ self.addEventListener('fetch', (event) => {
         return withBannerReset(response);
       })
       .catch(() => caches.match(request, { ignoreSearch: true, ignoreVary: true })
-        .then((hit) => hit || (shared ? caches.match(request.url, { ignoreVary: true }) : null))
         .then((hit) => hit || (request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))
         .then((response) => withBannerReset(response)))
   );
