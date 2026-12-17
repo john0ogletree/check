@@ -1,0 +1,24 @@
+{
+  "name": "Origin Checker",
+  "short_name": "Origin Checker",
+  "description": "Hand-coded, deterministic checks that read a file's own bytes and report the synthetic signals it carries. No outside service checks the file, and no black boxes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    {
+      "src": "https://media.jao.life/check/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://media.jao.life/check/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

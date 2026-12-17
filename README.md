@@ -8,7 +8,7 @@ A hidden mark written by a maker can only be read by that maker's checker. This 
 
 ## What this is
 
-Two page files: `index.html` and `sw.js`. Its styles come from the shared stylesheet at `css.jao.life`. There is no library, no build step and no `package.json`. The page loads the common banner from `banner.jao.life`, and its tip dialog from `tip.jao.life` only on a tap. The small service worker keeps the page and that stylesheet in the browser, so it opens with no network, and a dropped file is checked with no network. It also clears the banner's saved hide choice, so the strip shows again on each visit. A picture link, the tab icon, the banner and the tip dialog need a network. The page sets no cookies, has a content security policy and sends no referrer. The tab icon and share card are in the `media` repo, served at `media.jao.life`, at `check/favicon.svg` and `check/og.png`.
+Three files: `index.html`, `sw.js` and `manifest.webmanifest`. Its styles come from the shared stylesheet at `css.jao.life`. There is no library, no build step and no `package.json`. The page loads the common banner from `banner.jao.life`, and its tip dialog from `tip.jao.life` only on a tap. The small service worker keeps the page and that stylesheet in the browser, so it opens with no network, and a dropped file is checked with no network. It also clears the banner's saved hide choice, so the strip shows again on each visit. A picture link, the tab icon, the banner and the tip dialog need a network. The page sets no cookies, has a content security policy and sends no referrer. The tab icon, app icons and share card are in the `media` repo, served at `media.jao.life`, at `check/favicon.svg`, `check/icon-192.png`, `check/icon-512.png`, `check/apple-touch-icon.png` and `check/og.png`. A web manifest lets a visitor add the page to a phone home screen and open it full screen.
 
 Every check is a plain hand-written rule. The rules read the first 4 MB of the file and the last 4 MB, plus the picture's length and height when the browser can open it. Two windows are needed because a credential can sit at either end: a video keeps its manifest near the front, or inside a part that lands at the back. The two windows are searched one at a time, so a name cannot be made out of the end of one window and the start of the other. The same bytes always give the same score. There is no black box and nothing learned.
 
@@ -84,4 +84,4 @@ This is `check/og.png` in the `media` repo, 1200 × 630. It is the image that ot
 
 ## Files
 
-`index.html`, `sw.js` and `CNAME`. The cache is named `origin-checker-v25`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js`, `manifest.webmanifest` and `CNAME`. The cache is named `origin-checker-v26`; change that name when the page changes in a way the old copy must not keep.
