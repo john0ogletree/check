@@ -2,6 +2,13 @@
 
 Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
+## 2026-12-17
+
+### 18:10 UTC
+
+- Remove the privacy submodule and the workflows that moved its pointer.
+- Remove the README note about the submodule and pointer workflows.
+
 ## 2026-12-16
 
 ### 19:00 UTC

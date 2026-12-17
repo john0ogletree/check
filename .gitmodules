@@ -1,4 +1,0 @@
-[submodule "privacy"]
-	path = privacy
-	url = https://github.com/john0ogletree/privacy.git
-	branch = main
