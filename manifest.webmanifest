@@ -20,5 +20,21 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "https://media.jao.life/check/screenshot-phone.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "The Origin Checker on a phone: the file drop area"
+    },
+    {
+      "src": "https://media.jao.life/check/screenshot-wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "The Origin Checker on a desktop screen: the file drop area and link row"
+    }
   ]
 }
