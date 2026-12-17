@@ -4,6 +4,12 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-17
 
+### 19:40 UTC
+
+- Load the tab icon from `media.jao.life/check/favicon.svg` instead of an inline data URL.
+- Allow `media.jao.life` in the content security policy for images.
+- Bump the page cache to v25.
+
 ### 19:15 UTC
 
 - Remove the data repo and its shared script. Restore the local Privacy policy footer link and keep the two score notes above it.
