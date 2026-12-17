@@ -4,6 +4,12 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-17
 
+### 18:32 UTC
+
+- Add the global footer from data.jao.life and remove the local footer.
+- Keep the two score notes above the footer.
+- Bump the page cache to v23.
+
 ### 18:10 UTC
 
 - Remove the privacy submodule and the workflows that moved its pointer.
