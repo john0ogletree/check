@@ -4,6 +4,11 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-18
 
+### 01:55 UTC
+
+- Add a small ICO favicon fallback for old browsers, bookmarks and crawlers.
+- Bump the page cache to v27.
+
 ### 01:04 UTC
 
 - Match the home screen and Apple touch icons to the new black J mark favicon.
