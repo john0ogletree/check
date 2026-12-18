@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-18
 
+### 00:29 UTC
+
+- Make the picture link box 48px tall, so it meets the tap target rule.
+
 ### 00:05 UTC
 
 - The page now fills the screen at every width, and its text, spacing and sizes scale with the screen.
