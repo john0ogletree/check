@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
 ## 2026-12-18
 
+### 01:04 UTC
+
+- Match the home screen and Apple touch icons to the new black J mark favicon.
+
 ### 00:29 UTC
 
 - Make the picture link box 48px tall, so it meets the tap target rule.
