@@ -2,6 +2,12 @@
 
 Notable changes to check.jao.life. Dates and times are UTC, newest first.
 
+## 2026-12-18
+
+### 00:05 UTC
+
+- The page now fills the screen at every width, and its text, spacing and sizes scale with the screen.
+
 ## 2026-12-17
 
 ### 23:42 UTC
