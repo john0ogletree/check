@@ -1,9 +1,9 @@
 // Keeps the page itself so it opens with no network.
 // The rules need no network; only a picture link does.
 
-const CACHE = 'origin-checker-v27';
+const CACHE = 'origin-checker-v28';
 const CSS = 'https://css.jao.life/kernel.css';
-const FILES = ['./', './index.html'];
+const FILES = ['./', './index.html', './page.css'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

@@ -2,6 +2,12 @@
 
 Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Georgia), newest first.
 
+## 2026-12-19
+
+### 20:47 ET
+
+- Move the page colours and print rules (`.page-check`) into a local `page.css` file loaded after `kernel.css`. Allow the page's own stylesheet in the content security policy and keep it in the service worker cache. Bump the cache to `origin-checker-v28`. The page looks the same.
+
 ## 2026-12-18
 
 ### 11:49 ET
