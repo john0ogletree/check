@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-19
 
+### 23:48 ET
+
+- Use colon responsive class names on the Origin Checker page, such as `max-w-300:p-15`, `max-h-480:gap-4`, `print:hidden`, `motion-reduce:transition-none-2` and `can-hover:hover-bg-key-hover`. The page looks the same. Bump the cache to `origin-checker-v32`.
+
 ### 23:05 ET
 
 - Share more duplicate utility classes in `css.jao.life/kernel.css`, so the page uses fewer class names and the shared stylesheet is smaller. The page looks the same. Bump the cache to `origin-checker-v31`.

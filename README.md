@@ -84,4 +84,4 @@ This is `check/og.png` in the `media` repo, 1200 × 630. It is the image that ot
 
 ## Files
 
-`index.html`, `sw.js`, `manifest.webmanifest` and `CNAME`. The page colours and print rules (`.page-check`) are utility classes in `kernel.css`. The cache is named `origin-checker-v31`; change that name when the page changes in a way the old copy must not keep.
+`index.html`, `sw.js`, `manifest.webmanifest` and `CNAME`. The page colours and print rules (`.page-check`) are utility classes in `kernel.css`. The cache is named `origin-checker-v32`; change that name when the page changes in a way the old copy must not keep.
