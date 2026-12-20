@@ -32,11 +32,11 @@
 <link rel="stylesheet" href="https://css.jao.life/kernel.css">
 </head>
 <body class="page-check m-0 min-h-1 bg-bg text-text font-sans text-23 leading-7 font-smooth-1 wrap-1 maxw300-text-23 pb-1 print-pb-0">
-<main class="max-w-4 m-3 p-14">
+<main class="max-w-strip m-3 p-14">
   <header class="mb-6">
     <h1 class="m-0 text-24 maxw300-text-24 tracking-1 leading-6">Origin <span class="mark text-accent">Checker</span></h1>
-    <p class="lede m-4 text-muted max-w-5">Hand-written rules that read a file's own bytes and list the synthetic signals it carries. The same file always gets the same score.</p>
-    <p class="lede m-4 text-muted max-w-5">Some checkers read a mark that only their own partners can write. This page reads what any file says about itself, and it can add an open mark. That mark is self-declared: anyone can write it and anyone can copy it, so it is a label, not proof.</p>
+    <p class="lede m-4 text-muted max-w-strip">Hand-written rules that read a file's own bytes and list the synthetic signals it carries. The same file always gets the same score.</p>
+    <p class="lede m-4 text-muted max-w-strip">Some checkers read a mark that only their own partners can write. This page reads what any file says about itself, and it can add an open mark. That mark is self-declared: anyone can write it and anyone can copy it, so it is a label, not proof.</p>
     <p class="pledge m-5 p-15 maxw300-p-15 bg-surface border-1 border-l-1 rounded-2 text-25 text-muted">Every rule on this page was <b class="text-text font-semibold">written by hand</b>. There is no black box, no neural network and no outside service checks the file. The banner and tip dialog come from my own sites and do not check the file. The only synthetic thing here is <b class="text-text font-semibold">the file you choose</b>.</p>
   </header>
 
@@ -59,7 +59,7 @@
   <section class="result hidden mt-4 border-1 rounded-4 bg-surface overflow-hidden" id="result" aria-live="polite">
     <div class="score-head p-20 maxw300-p-20 border-b-1">
       <div class="score-row flex items-baseline gap-13 flex-wrap">
-        <span class="score-value text-28 font-semibold leading-8 tracking-1" id="scoreValue">0</span>
+        <span class="score-value text-28 font-semibold leading-close tracking-1" id="scoreValue">0</span>
         <span class="score-label text-muted text-25">rule match score, out of 100</span>
       </div>
       <p class="band m-7 font-semibold" id="band"></p>
@@ -67,7 +67,7 @@
     </div>
     <div class="result-body p-21 maxw300-p-21">
       <h2 class="m-9 text-30 tracking-2 uppercase text-muted">Signal breakdown</h2>
-      <ul class="rules m-0 p-0 list-none" id="rules"></ul>
+      <ul class="rules m-0 p-close list-none" id="rules"></ul>
       <p class="panel-note m-5 text-29 text-muted" id="credLine"></p>
       <p class="panel-note m-5 text-29 text-muted" id="tally"></p>
       <p class="panel-note m-5 text-29 text-muted">Each line above is one hand-written rule. A hit adds its points. A miss adds nothing. Read the hits, not just the total: one strong signature matters more than many small clues.</p>
@@ -94,8 +94,8 @@
   <!-- The tip card, pinned to the bottom edge. The banner script adds the
        strip under it. -->
   <div class="dock fixed left-0 right-0 bottom-0 z-30 flex flex-col items-end gap-1 pointer-events-none maxw240-var-card-gap">
-    <button type="button" class="tip-card mr-1 pointer-events-auto flex items-center gap-2 max-w-1 p-2 bg-surface border-1 rounded-1 text-text-primary font-family-inherit text-left cursor-pointer shadow-1 hover-bg-surface-hover hover-border-hex-3f3f46 focus-visible-outline-1 focus-visible-outline-offset-1 maxh480-gap-4 maxh480-p-3 maxh480-rounded-2 maxh360-hidden maxw240-gap-9 maxw240-mr-2 maxw240-p-10 maxw240-max-w-3 maxw240-rounded-2 light-hover-border-hex-cfcfd6 light-shadow-2" data-tip-open="" aria-label="Send a tip">
-      <span class="tip-card-dot flex-none w-2 h-1 rounded-full bg-hex-a4c639 maxh360-w-5 maxh360-h-4 maxw240-w-5 maxw240-h-4" aria-hidden="true"></span>
+    <button type="button" class="tip-card mr-1 pointer-events-auto flex items-center gap-2 max-w-1 p-2 bg-surface border-1 rounded-1 text-text-primary font-family-inherit text-left cursor-pointer shadow-1 hover-bg-surface-hover hover-border-hex-3f3f46 focus-visible-outline-1 focus-visible-outline-offset-1 maxh480-gap-4 maxh480-p-3 maxh480-rounded-2 maxh360-hidden maxw240-gap-strip maxw240-mr-2 maxw240-p-10 maxw240-max-w-3 maxw240-rounded-2 light-hover-border-hex-cfcfd6 light-shadow-2" data-tip-open="" aria-label="Send a tip">
+      <span class="tip-card-dot flex-none w-2 h-1 rounded-pill bg-hex-a4c639 maxh360-w-5 maxh360-h-4 maxw240-w-5 maxw240-h-4" aria-hidden="true"></span>
       <span class="tip-card-text flex flex-col gap-3 min-w-0">
         <span class="tip-card-title text-1 font-semibold leading-1 maxh480-text-3 maxh360-text-4 maxw240-text-4 maxw240-leading-6">Send a tip</span>
         <span class="tip-card-sub text-2 text-text-secondary leading-2 maxh480-hidden maxw240-hidden">PayPal · Cash App · Venmo · Chime · Bitcoin</span>
@@ -779,7 +779,7 @@ function render(out) {
   const [words, level] = bandFor(out.score);
   els.result.classList.add('show');
   els.scoreValue.textContent = String(out.score);
-  els.scoreValue.className = 'score-value text-28 font-semibold leading-8 tracking-1 ' + level;
+  els.scoreValue.className = 'score-value text-28 font-semibold leading-close tracking-1' + level;
   els.band.textContent = words;
   els.fileLine.textContent = out.meta + ' · ' + out.container;
 
@@ -789,7 +789,7 @@ function render(out) {
     li.className = 'grid grid-cols-5 gap-14 maxw300-gap-14 p-23 border-t-1 text-31 first-border-t-0';
 
     const state = document.createElement('span');
-    state.className = 'state w-9 h-8 mt-5 rounded-6 border-7 ' + (r.hit ? 'state-hit' : 'state-miss');
+    state.className = 'state w-9 h-8 mt-5 rounded-6 border-7' + (r.hit ? 'state-hit' : 'state-miss');
     state.setAttribute('aria-hidden', 'true');
 
     const what = document.createElement('div');
