@@ -2,6 +2,15 @@
 
 Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Georgia), newest first.
 
+## 2026-12-20
+
+### 22:05 ET
+
+- Add the shared footer: the existing notes stay, with a new About note, the updated date and links to `jao.life`, Updates and the privacy policy. The Origin Checker page now links back to `jao.life`.
+- Load the shared helper script `https://css.jao.life/site.js` from the head and allow `https://css.jao.life` in the content security policy. The script adds an Auto, Light and Dark switch to the footer; the choice is saved in this browser only under `jao-theme`. Add the shared `404.html`.
+- Keep `https://css.jao.life/site.js` in the service worker beside the stylesheet for offline use. Bump the cache to `origin-checker-v33`.
+- Update the README.
+
 ## 2026-12-19
 
 ### 23:48 ET

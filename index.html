@@ -24,12 +24,13 @@
 <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src https://css.jao.life 'unsafe-inline'; img-src data: blob: https://media.jao.life; script-src 'self' 'unsafe-inline' https://banner.jao.life https://tip.jao.life; worker-src 'self'; manifest-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src https://css.jao.life 'unsafe-inline'; img-src data: blob: https://media.jao.life; script-src 'self' 'unsafe-inline' https://css.jao.life https://banner.jao.life https://tip.jao.life; worker-src 'self'; manifest-src 'self'; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="https://media.jao.life/check/apple-touch-icon.png">
 <link rel="icon" href="https://media.jao.life/check/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="https://media.jao.life/check/favicon.svg" sizes="any">
 <link rel="stylesheet" href="https://css.jao.life/kernel.css">
+<script src="https://css.jao.life/site.js"></script>
 </head>
 <body class="page-check m-0 min-h-1 bg-bg text-text font-sans text-23 leading-7 font-smooth-1 wrap-1 max-w-300:text-23 pb-1 print:pb-0">
 <main class="max-w-strip m-3 p-14">
@@ -84,10 +85,12 @@
     </div>
   </section>
 
-  <footer class="mt-7 pt-2 border-t-1 text-muted text-27">
-    <p class="m-9">Built by hand, rule by rule. The engine is a fixed list of checks, so the same bytes always give the same result.</p>
-    <p class="m-9">The score is a set of clues, not proof. A camera can strip metadata, and a careful export can leave few traces.</p>
-    <p class="m-9"><a class="text-text underline-offset-1 decoration-line hover-decoration-currentcolor focus-visible-outline-3 focus-visible-outline-offset-3 focus-visible-rounded-7" href="https://privacy.jao.life/">Privacy policy</a></p>
+  <footer class="site-foot">
+    <p>Built by hand, rule by rule. The engine is a fixed list of checks, so the same bytes always give the same result.</p>
+    <p>The score is a set of clues, not proof. A camera can strip metadata, and a careful export can leave few traces.</p>
+    <p>About this site: your file is read in this browser and is never uploaded. No cookies, no accounts, no tracking. Your theme choice is saved in this browser only.</p>
+    <p>Updated December 20, 2026.</p>
+    <nav class="foot-links" aria-label="Site links"><a href="https://jao.life/">jao.life</a> <a href="https://jao.life/updates/">Updates</a> <a href="https://privacy.jao.life/">Privacy policy</a></nav>
   </footer>
 </main>
 

@@ -1,8 +1,9 @@
 // Keeps the page itself so it opens with no network.
 // The rules need no network; only a picture link does.
 
-const CACHE = 'origin-checker-v32';
+const CACHE = 'origin-checker-v33';
 const CSS = 'https://css.jao.life/kernel.css';
+const SCRIPT = 'https://css.jao.life/site.js';
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
@@ -11,10 +12,12 @@ self.addEventListener('install', (event) => {
     await cache.addAll(FILES);
     // Keep the shared stylesheet too, so the page keeps its look offline.
     // An opaque answer is enough; a failure here does not stop the page cache.
-    try {
-      const style = await fetch(CSS, { mode: 'no-cors', cache: 'no-cache' });
-      if (style.ok || style.type === 'opaque') await cache.put(CSS, style);
-    } catch (error) {}
+    for (const url of [CSS, SCRIPT]) {
+      try {
+        const shared = await fetch(url, { mode: 'no-cors', cache: 'no-cache' });
+        if (shared.ok || shared.type === 'opaque') await cache.put(url, shared);
+      } catch (error) {}
+    }
     await self.skipWaiting();
   })());
 });
@@ -35,9 +38,9 @@ self.addEventListener('fetch', (event) => {
 
   // The network first, so a new page or stylesheet arrives when there is a
   // link. The cache second, so the page still opens with no link at all. The
-  // shared stylesheet is asked for with 'no-cache', so a changed file shows on
-  // the next visit.
-  const shared = request.url === CSS;
+  // shared stylesheet and script are asked for with 'no-cache', so a changed
+  // file shows on the next visit.
+  const shared = request.url === CSS || request.url === SCRIPT;
   const network = shared
     ? fetch(request, { cache: 'no-cache' })
     : fetch(request);
