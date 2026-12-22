@@ -1,7 +1,7 @@
 // Keeps the page itself so it opens with no network.
 // The rules need no network; only a picture link does.
 
-const CACHE = 'origin-checker-v33';
+const CACHE = 'origin-checker-v34';
 const CSS = 'https://css.jao.life/kernel.css';
 const SCRIPT = 'https://css.jao.life/site.js';
 const FILES = ['./', './index.html'];
