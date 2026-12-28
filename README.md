@@ -43,7 +43,7 @@ There is no ready-made code library, no build step, and no `package.json` (the f
 The page loads the common banner from `banner.jao.life` and its tip dialog from `tip.jao.life` only when you tap the tip card.
 A service worker keeps the page, the shared style sheet, and the shared helper script in the browser. The page opens with no network, and a dropped file is checked with no network.
 The worker also clears the banner's saved hide choice, so the strip shows again on each visit.
-A picture link, the tab icon, the banner, and the tip dialog need a network.
+A picture link, the tab icon, the install screenshots, the banner, and the tip dialog need a network.
 
 The shared helper script at `js.jao.life/site.js?v=1` adds the **Auto**, **Light**, and **Dark** switch to the footer.
 The theme choice is saved in this browser only, under `jao-theme`, and is not sent anywhere.
@@ -76,7 +76,7 @@ The same bytes always give the same score. There is no hidden learning and nothi
 | A content credential is in the file, with no synthetic name | −12 |
 | A self-declared Origin Mark is in the picture | 0 (no points either way) |
 | The file ending does not match the real format | +8 |
-| Width and height are multiples of 64 pixels (a 64 pixel grid), with no camera data at all | +6 |
+| Width and height are at least 512 px and multiples of 64 pixels (a 64 pixel grid), with no camera data at all | +6 |
 | A perfect square, with no camera data at all | +4 |
 
 Metadata is hidden data inside a file, such as camera settings or editor details.
