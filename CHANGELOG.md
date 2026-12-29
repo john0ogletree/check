@@ -2,6 +2,12 @@
 
 Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Georgia), newest first.
 
+## 2026-12-29
+
+### 18:14 ET
+
+- Use utility classes only for the page styles, state colors, shared footer, work-in-progress notice and 404 page; remove the old class hooks from the markup and script, load `site.js?v=2`, and bump the cache to `origin-checker-v37`.
+
 ## 2026-12-27
 
 ### 09:50 ET
