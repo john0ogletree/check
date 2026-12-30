@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-30
 
+### 12:18 ET
+
+- Replace utility classes on the check page with semantic component names, including script state classes, and bump the saved copy to `origin-checker-v38`.
+
 ### 10:01 ET
 
 - Load the page style sheet `check.css` from `css.jao.life` after `kernel.css`, keep it in the service worker, and bump the saved copy to `origin-checker-v37`.

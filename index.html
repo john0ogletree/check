@@ -33,57 +33,57 @@
 <link rel="stylesheet" href="https://css.jao.life/check.css">
 <script src="https://js.jao.life/site.js?v=1"></script>
 </head>
-<body class="page-check m-0 min-h-1 bg-bg text-text font-sans text-23 leading-7 font-smooth-1 wrap-1 max-w-300:text-23 pb-1 print:pb-0">
-<main class="max-w-strip m-3 p-14">
-  <header class="mb-6">
-    <h1 class="m-0 text-24 max-w-300:text-24 tracking-1 leading-6">Origin <span class="mark text-accent">Checker</span></h1>
-    <p class="lede m-4 text-muted max-w-strip">Hand-written rules that read a file's own bytes and list the synthetic signals it carries. The same file always gets the same score.</p>
-    <p class="lede m-4 text-muted max-w-strip">Some checkers read a mark that only their own partners can write. This page reads what any file says about itself, and it can add an open mark. That mark is self-declared: anyone can write it and anyone can copy it, so it is a label, not proof.</p>
-    <p class="pledge m-5 p-15 max-w-300:p-15 bg-surface border-1 border-l-1 rounded-2 text-25 text-muted">Every rule on this page was <b class="text-text font-semibold">written by hand</b>. There is no black box, no neural network and no outside service checks the file. The banner and tip dialog come from my own sites and do not check the file. The only synthetic thing here is <b class="text-text font-semibold">the file you choose</b>.</p>
+<body class="page-check">
+<main class="check-main">
+  <header class="check-header">
+    <h1 class="check-title">Origin <span class="mark">Checker</span></h1>
+    <p class="lede">Hand-written rules that read a file's own bytes and list the synthetic signals it carries. The same file always gets the same score.</p>
+    <p class="lede">Some checkers read a mark that only their own partners can write. This page reads what any file says about itself, and it can add an open mark. That mark is self-declared: anyone can write it and anyone can copy it, so it is a label, not proof.</p>
+    <p class="pledge">Every rule on this page was <b>written by hand</b>. There is no black box, no neural network and no outside service checks the file. The banner and tip dialog come from my own sites and do not check the file. The only synthetic thing here is <b>the file you choose</b>.</p>
   </header>
 
   <p class="site-wip"><strong>This site is a work in progress.</strong> Some pages and details may be missing or may change.</p>
 
-  <button type="button" class="drop w-full min-h-5 max-w-300:min-h-5 flex flex-col items-center justify-center gap-11 p-16 bg-surface border-5 rounded-4 text-muted font-inherit text-center cursor-pointer transition-4 hover-border-accent hover-bg-surface-2 hover-outline-none focus-visible-border-accent focus-visible-bg-surface-2 focus-visible-outline-none" id="drop">
-    <strong class="text-text font-semibold text-26">Drop a file here, or click to choose</strong>
-    <small class="text-27">Pictures, video, or any other file. Nothing is sent anywhere.</small>
+  <button type="button" class="drop" id="drop">
+    <strong>Drop a file here, or click to choose</strong>
+    <small>Pictures, video, or any other file. Nothing is sent anywhere.</small>
   </button>
   <input type="file" id="file" hidden="">
 
-  <p class="hint m-6 text-27 text-muted">Pictures and video have the most rules. Other files still get the byte and signature checks.</p>
+  <p class="hint">Pictures and video have the most rules. Other files still get the byte and signature checks.</p>
 
-  <div class="row flex flex-col gap-12 mt-2 min-w-600:flex-row">
-    <input type="url" id="url" inputmode="url" placeholder="https://…/picture.jpg" aria-label="Picture link" class="flex-1 min-w-0 p-17 bg-surface border-1 rounded-2 text-text font-inherit focus-outline-3 focus-outline-offset-2 min-h-48px">
-    <button type="button" id="linkBtn" class="p-18 bg-accent border-6 rounded-2 text-hex-06221a font-inherit font-semibold cursor-pointer light:text-hex-ffffff focus-visible-outline-4 focus-visible-outline-offset-1 disabled-opacity-50 disabled-cursor-default">Check link</button>
+  <div class="row">
+    <input type="url" id="url" inputmode="url" placeholder="https://…/picture.jpg" aria-label="Picture link" class="field-input link-input">
+    <button type="button" id="linkBtn" class="action-btn">Check link</button>
   </div>
-  <p class="hint m-6 text-27 text-muted">A link must point straight at a picture file. A browser can only read a file that its server allows it to share.</p>
+  <p class="hint">A link must point straight at a picture file. A browser can only read a file that its server allows it to share.</p>
 
-  <div class="status hidden mt-3 p-19 bg-surface border-1 rounded-5 text-muted" id="status" role="status" aria-live="polite"></div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
 
-  <section class="result hidden mt-4 border-1 rounded-4 bg-surface overflow-hidden" id="result" aria-live="polite">
-    <div class="score-head p-20 max-w-300:p-20 border-b-1">
-      <div class="score-row flex items-baseline gap-13 flex-wrap">
-        <span class="score-value text-28 font-semibold leading-close tracking-1" id="scoreValue">0</span>
-        <span class="score-label text-muted text-25">rule match score, out of 100</span>
+  <section class="result" id="result" aria-live="polite">
+    <div class="score-head">
+      <div class="score-row">
+        <span class="score-value" id="scoreValue">0</span>
+        <span class="score-label">rule match score, out of 100</span>
       </div>
-      <p class="band m-7 font-semibold" id="band"></p>
-      <p class="file-line m-8 text-muted text-29" id="fileLine"></p>
+      <p class="band" id="band"></p>
+      <p class="file-line" id="fileLine"></p>
     </div>
-    <div class="result-body p-21 max-w-300:p-21">
-      <h2 class="m-9 text-30 tracking-2 uppercase text-muted">Signal breakdown</h2>
-      <ul class="rules m-0 p-close list-none" id="rules"></ul>
-      <p class="panel-note m-5 text-29 text-muted" id="credLine"></p>
-      <p class="panel-note m-5 text-29 text-muted" id="tally"></p>
-      <p class="panel-note m-5 text-29 text-muted">Each line above is one hand-written rule. A hit adds its points. A miss adds nothing. Read the hits, not just the total: one strong signature matters more than many small clues.</p>
+    <div class="result-body">
+      <h2 class="panel-title">Signal breakdown</h2>
+      <ul class="rules" id="rules"></ul>
+      <p class="panel-note" id="credLine"></p>
+      <p class="panel-note" id="tally"></p>
+      <p class="panel-note">Each line above is one hand-written rule. A hit adds its points. A miss adds nothing. Read the hits, not just the total: one strong signature matters more than many small clues.</p>
 
-      <div class="maker hidden mt-3 pt-2 border-t-1" id="maker">
-        <h2 class="m-9 text-30 tracking-2 uppercase text-muted mb-7">Mark this picture</h2>
-        <p class="m-10 text-32 text-muted">A self-declared label, hidden in the lowest bit of the first pixels. It says what you typed, and nothing more. Anyone can write the same mark into any picture, so it does not prove who made this one. It stays in a PNG copy and breaks with a lossy re-save.</p>
-        <div class="row flex flex-col gap-12 mt-2 mt-6 min-w-600:flex-row">
-          <input type="text" id="markName" maxlength="24" placeholder="Your name or studio" aria-label="Name to put in the mark" class="flex-1 min-w-0 p-17 bg-surface border-1 rounded-2 text-text font-inherit focus-outline-3 focus-outline-offset-2">
-          <button type="button" id="markGo" class="p-18 bg-accent border-6 rounded-2 text-hex-06221a font-inherit font-semibold cursor-pointer light:text-hex-ffffff focus-visible-outline-4 focus-visible-outline-offset-1 disabled-opacity-50 disabled-cursor-default">Download a marked copy</button>
+      <div class="maker" id="maker">
+        <h2 class="panel-title">Mark this picture</h2>
+        <p class="maker-note">A self-declared label, hidden in the lowest bit of the first pixels. It says what you typed, and nothing more. Anyone can write the same mark into any picture, so it does not prove who made this one. It stays in a PNG copy and breaks with a lossy re-save.</p>
+        <div class="row">
+          <input type="text" id="markName" maxlength="24" placeholder="Your name or studio" aria-label="Name to put in the mark" class="field-input">
+          <button type="button" id="markGo" class="action-btn">Download a marked copy</button>
         </div>
-        <p id="markNote" class="m-10 text-32 text-muted">The marked copy is made on this device. Nothing is sent anywhere.</p>
+        <p id="markNote" class="maker-note">The marked copy is made on this device. Nothing is sent anywhere.</p>
       </div>
     </div>
   </section>
@@ -99,14 +99,14 @@
 
   <!-- The tip card, pinned to the bottom edge. The banner script adds the
        strip under it. -->
-  <div class="dock fixed left-0 right-0 bottom-0 z-30 flex flex-col items-end gap-1 pointer-events-none max-w-240:var-card-gap">
-    <button type="button" class="tip-card mr-1 pointer-events-auto flex items-center gap-2 max-w-1 p-2 bg-surface border-1 rounded-1 text-text-primary font-family-inherit text-left cursor-pointer shadow-1 hover-bg-surface-hover hover-border-hex-3f3f46 focus-visible-outline-1 focus-visible-outline-offset-1 max-h-480:gap-4 max-h-480:p-3 max-h-480:rounded-2 max-h-360:hidden max-w-240:gap-strip max-w-240:mr-2 max-w-240:p-10 max-w-240:max-w-3 max-w-240:rounded-2 light:hover-border-hex-cfcfd6 light:shadow-2" data-tip-open="" aria-label="Send a tip">
-      <span class="tip-card-dot flex-none w-2 h-1 rounded-pill bg-hex-a4c639 max-h-360:w-5 max-h-360:h-4 max-w-240:w-5 max-w-240:h-4" aria-hidden="true"></span>
-      <span class="tip-card-text flex flex-col gap-3 min-w-0">
-        <span class="tip-card-title text-1 font-semibold leading-1 max-h-480:text-3 max-h-360:text-4 max-w-240:text-4 max-w-240:leading-6">Send a tip</span>
-        <span class="tip-card-sub text-2 text-text-secondary leading-2 max-h-480:hidden max-w-240:hidden">PayPal · Cash App · Venmo · Chime · Bitcoin</span>
+  <div class="dock">
+    <button type="button" class="tip-card" data-tip-open="" aria-label="Send a tip">
+      <span class="tip-card-dot" aria-hidden="true"></span>
+      <span class="tip-card-text">
+        <span class="tip-card-title">Send a tip</span>
+        <span class="tip-card-sub">PayPal · Cash App · Venmo · Chime · Bitcoin</span>
       </span>
-      <svg class="tip-card-arrow flex-none w-3 h-2 text-text-secondary max-h-480:w-4 max-h-480:h-3 max-h-360:w-6 max-h-360:h-5 max-w-240:w-6 max-w-240:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="tip-card-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 6l6 6-6 6"></path>
       </svg>
     </button>
@@ -474,11 +474,11 @@ const els = {
 
 function showStatus(text) {
   els.status.textContent = text;
-  els.status.classList.add('show');
+  els.status.classList.add('is-visible');
 }
 
 function hideStatus() {
-  els.status.classList.remove('show');
+  els.status.classList.remove('is-visible');
 }
 
 function latin1(bytes) {
@@ -783,33 +783,33 @@ function bandFor(score) {
 
 function render(out) {
   const [words, level] = bandFor(out.score);
-  els.result.classList.add('show');
+  els.result.classList.add('is-visible');
   els.scoreValue.textContent = String(out.score);
-  els.scoreValue.className = 'score-value text-28 font-semibold leading-close tracking-1' + level;
+  els.scoreValue.className = 'score-value score-' + level;
   els.band.textContent = words;
   els.fileLine.textContent = out.meta + ' · ' + out.container;
 
   els.rules.textContent = '';
   for (const r of out.rules) {
     const li = document.createElement('li');
-    li.className = 'grid grid-cols-5 gap-14 max-w-300:gap-14 p-23 border-t-1 text-31 first-border-t-0';
+    li.className = 'check-rule';
 
     const state = document.createElement('span');
-    state.className = 'state w-9 h-8 mt-5 rounded-6 border-7' + (r.hit ? 'state-hit' : 'state-miss');
+    state.className = 'rule-state ' + (r.hit ? 'rule-state-hit' : 'rule-state-miss');
     state.setAttribute('aria-hidden', 'true');
 
     const what = document.createElement('div');
-    what.className = 'what min-w-0 wrap-1';
+    what.className = 'rule-what';
     const title = document.createElement('b');
-    title.className = 'block font-semibold';
+    title.className = 'rule-title';
     title.textContent = r.title;
     const detail = document.createElement('span');
-    detail.className = 'text-muted text-25';
+    detail.className = 'rule-detail';
     detail.textContent = r.detail;
     what.append(title, detail);
 
     const points = document.createElement('span');
-    points.className = 'points text-muted tabular-nums' + (r.hit ? ' points-hit' : '');
+    points.className = 'rule-points' + (r.hit ? ' rule-points-hit' : '');
     points.textContent = (r.hit && r.weight > 0 ? '+' : '') + (r.hit ? r.weight : 0);
 
     li.append(state, what, points);
@@ -824,7 +824,7 @@ function render(out) {
     ? 'Credential: the file declares its own origin in a content credential. This page reads the claim and does not check its signature, so treat it as a claim, not proof.'
     : 'Credential: no content credential is in the file.';
 
-  els.maker.classList.toggle('show', !!out.isPicture);
+  els.maker.classList.toggle('is-visible', !!out.isPicture);
 }
 
 let lastFile = null;
@@ -832,8 +832,8 @@ let lastFile = null;
 async function run(file) {
   if (!file) return;
   lastFile = file;
-  els.result.classList.remove('show');
-  els.maker.classList.remove('show');
+  els.result.classList.remove('is-visible');
+  els.maker.classList.remove('is-visible');
   showStatus('Reading the file…');
   try {
     const out = await inspect(file);
@@ -945,11 +945,11 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
-els.drop.addEventListener('dragover', (e) => { e.preventDefault(); els.drop.classList.add('over'); });
-els.drop.addEventListener('dragleave', () => els.drop.classList.remove('over'));
+els.drop.addEventListener('dragover', (e) => { e.preventDefault(); els.drop.classList.add('is-over'); });
+els.drop.addEventListener('dragleave', () => els.drop.classList.remove('is-over'));
 els.drop.addEventListener('drop', (e) => {
   e.preventDefault();
-  els.drop.classList.remove('over');
+  els.drop.classList.remove('is-over');
   run(e.dataTransfer.files[0]);
 });
 </script>
