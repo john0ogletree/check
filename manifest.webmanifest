@@ -23,14 +23,14 @@
   ],
   "screenshots": [
     {
-      "src": "https://john0ogletree.github.io/media/check/screenshot-phone.png",
+      "src": "https://john0ogletree.github.io/check-screenshot-phone/screenshot-phone.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "The Origin Checker on a phone: the file drop area"
     },
     {
-      "src": "https://john0ogletree.github.io/media/check/screenshot-wide.png",
+      "src": "https://john0ogletree.github.io/check-screenshot-wide/screenshot-wide.png",
       "sizes": "1280x800",
       "type": "image/png",
       "form_factor": "wide",

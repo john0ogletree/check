@@ -50,7 +50,7 @@ The theme choice is saved in this browser only, under `jao-theme`, and is not se
 The footer has an About note, the updated date, and links to `john0ogletree.github.io/Link-in-bio`, Updates, and the privacy policy.
 The page sets no cookies, has a content security policy, and sends no referrer.
 
-The tab icon and home-screen icons are in the `icon` repo at `john0ogletree.github.io/icon/check/`. The share card is in the `media` repo at `john0ogletree.github.io/media/check/`.
+The tab icon and home-screen icons are in the `icon` repo at `john0ogletree.github.io/icon/check/`. The share card is in the `check-og` repo at `john0ogletree.github.io/check-og/og.png`.
 The tab icon follows the light or dark setting of the device. The home-screen icons stay black on white.
 The web manifest lets a visitor add the page to a phone home screen and open it full screen. The install prompt shows a preview of the page.
 
@@ -135,14 +135,14 @@ The page reads from a 200 px watch to a wide TV. The file link row and mark row 
 
 ## Share card
 
-<img src="https://john0ogletree.github.io/media/check/og.png" width="520" alt="The share card for the page">
+<img src="https://john0ogletree.github.io/check-og/og.png" width="520" alt="The share card for the page">
 
-This is `check/og.png` in the `media` repo, 1200 × 630. It is the picture that other sites show when a link to john0ogletree.github.io/check is shared.
+This is `og.png` in the `check-og` repo, 1200 × 630. It is the picture that other sites show when a link to john0ogletree.github.io/check is shared.
 
 ## Files
 
 - `index.html` — the page.
-- `sw.js` — the offline helper. Its saved copy is named `origin-checker-v41`. Change that name when the page changes in a way the old copy must not keep.
+- `sw.js` — the offline helper. Its saved copy is named `origin-checker-v42`. Change that name when the page changes in a way the old copy must not keep.
 - `manifest.webmanifest` — the web manifest. It lets a visitor add the page to a phone home screen.
 - `404.html` — the shared not-found page.
 

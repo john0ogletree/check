@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-30
 
+### 16:31 ET
+
+- Move the share card and install screenshots into single-file repos, update links and manifest screenshots, and bump the page cache to `origin-checker-v42`.
+
 ### 14:38 ET
 
 - Update the remaining jao.life labels and description text to use the GitHub Pages addresses, and bump the saved copy to `origin-checker-v41`.
