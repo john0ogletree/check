@@ -47,7 +47,7 @@ A picture link, the tab icon, the install screenshots, the banner, and the tip d
 
 The shared helper script at `john0ogletree.github.io/js/site.js?v=1` adds the **Auto**, **Light**, and **Dark** switch to the footer.
 The theme choice is saved in this browser only, under `jao-theme`, and is not sent anywhere.
-The footer has an About note, the updated date, and links to `jao.life`, Updates, and the privacy policy.
+The footer has an About note, the updated date, and links to `john0ogletree.github.io/Link-in-bio`, Updates, and the privacy policy.
 The page sets no cookies, has a content security policy, and sends no referrer.
 
 The tab icon and home-screen icons are in the `icon` repo at `john0ogletree.github.io/icon/check/`. The share card is in the `media` repo at `john0ogletree.github.io/media/check/`.
@@ -142,7 +142,7 @@ This is `check/og.png` in the `media` repo, 1200 × 630. It is the picture that 
 ## Files
 
 - `index.html` — the page.
-- `sw.js` — the offline helper. Its saved copy is named `origin-checker-v40`. Change that name when the page changes in a way the old copy must not keep.
+- `sw.js` — the offline helper. Its saved copy is named `origin-checker-v41`. Change that name when the page changes in a way the old copy must not keep.
 - `manifest.webmanifest` — the web manifest. It lets a visitor add the page to a phone home screen.
 - `404.html` — the shared not-found page.
 

@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-30
 
+### 14:38 ET
+
+- Update the remaining jao.life labels and description text to use the GitHub Pages addresses, and bump the saved copy to `origin-checker-v41`.
+
 ### 13:51 ET
 
 - Move the page to `https://john0ogletree.github.io/check/`, remove the custom domain and CNAME file, update manifest links, and bump the saved copy to `origin-checker-v40`.
