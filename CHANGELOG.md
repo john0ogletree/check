@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-30
 
+### 13:51 ET
+
+- Move the page to `https://john0ogletree.github.io/check/`, remove the custom domain and CNAME file, update manifest links, and bump the saved copy to `origin-checker-v40`.
+
 ### 12:47 ET
 
 - Load icons from `icon.jao.life`, allow `icon.jao.life` in the content security policy image list, and bump the saved copy to `origin-checker-v39`.

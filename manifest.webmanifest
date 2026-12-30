@@ -2,20 +2,20 @@
   "name": "Origin Checker",
   "short_name": "Origin Checker",
   "description": "Hand-coded, deterministic checks that read a file's own bytes and report the synthetic signals it carries. No outside service checks the file, and no black boxes.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
   "icons": [
     {
-      "src": "https://icon.jao.life/check/icon-192.png",
+      "src": "https://john0ogletree.github.io/icon/check/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://icon.jao.life/check/icon-512.png",
+      "src": "https://john0ogletree.github.io/icon/check/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
@@ -23,14 +23,14 @@
   ],
   "screenshots": [
     {
-      "src": "https://media.jao.life/check/screenshot-phone.png",
+      "src": "https://john0ogletree.github.io/media/check/screenshot-phone.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "The Origin Checker on a phone: the file drop area"
     },
     {
-      "src": "https://media.jao.life/check/screenshot-wide.png",
+      "src": "https://john0ogletree.github.io/media/check/screenshot-wide.png",
       "sizes": "1280x800",
       "type": "image/png",
       "form_factor": "wide",
