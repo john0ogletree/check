@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2026-12-30
 
+### 10:01 ET
+
+- Load the page style sheet `check.css` from `css.jao.life` after `kernel.css`, keep it in the service worker, and bump the saved copy to `origin-checker-v37`.
+
 ### 09:03 ET
 
 - Restore the regular page markup, class names and cache name used with the regular style sheet, and drop the utility-only conversion fixes.
