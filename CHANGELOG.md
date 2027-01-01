@@ -2,6 +2,12 @@
 
 Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Georgia), newest first.
 
+## 2027-01-01
+
+### 00:50 ET
+
+- Remove Chime from the tip card and bump the page cache to `origin-checker-v43`.
+
 ## 2026-12-30
 
 ### 16:31 ET
