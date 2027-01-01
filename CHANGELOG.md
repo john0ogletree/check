@@ -4,6 +4,10 @@ Notable changes to check.jao.life. Dates and times are Eastern Time (Augusta, Ge
 
 ## 2027-01-01
 
+### 17:30 ET
+
+- Add the shared search box from `search.embed.js`. It highlights matching words on the page. Bump the page cache to `origin-checker-v44` and update the README.
+
 ### 00:50 ET
 
 - Remove Chime from the tip card and bump the page cache to `origin-checker-v43`.

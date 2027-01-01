@@ -45,6 +45,7 @@ A service worker keeps the page, the shared style sheets, and the shared helper 
 The worker also clears the banner's saved hide choice, so the strip shows again on each visit.
 A picture link, the tab icon, the install screenshots, the banner, and the tip dialog need a network.
 
+The page loads the shared search box from `john0ogletree.github.io/search/search.embed.js`. It highlights the words that match on the page.
 The shared helper script at `john0ogletree.github.io/js/site.js?v=1` adds the **Auto**, **Light**, and **Dark** switch to the footer.
 The theme choice is saved in this browser only, under `jao-theme`, and is not sent anywhere.
 The footer has an About note, the updated date, and links to `john0ogletree.github.io/Link-in-bio`, Updates, and the privacy policy.

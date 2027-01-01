@@ -1,7 +1,7 @@
 // Keeps the page itself so it opens with no network.
 // The rules need no network; only a picture link does.
 
-const CACHE = 'origin-checker-v43';
+const CACHE = 'origin-checker-v44';
 const CSS = 'https://john0ogletree.github.io/css/kernel.css';
 const PAGE_CSS = 'https://john0ogletree.github.io/css/check.css';
 const SCRIPT = 'https://john0ogletree.github.io/js/site.js?v=1';
